@@ -6,7 +6,7 @@ add_executable(myProject
 )
 
 target_include_directories(
-myProject PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include
+myProject PRIVATE ${PROJECT_SOURCE_DIR}/include
 )
 
 target_link_libraries(myProject PRIVATE
