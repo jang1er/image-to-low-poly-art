@@ -1,58 +1,14 @@
+#include "glm/ext/vector_float3.hpp"
 #define GLFW_INCLUDE_NONE  // stupid hack to stop clang from complaining
 #include <GLFW/glfw3.h>
 #include <glad/gl.h>
 
 #include <Shader.hpp>
-#include <fstream>
+#include <glm/glm.hpp>
 #include <iostream>
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
   glViewport(0, 0, width, height);
-}
-
-unsigned int compileShader(unsigned int type, const std::string &source) {
-  // load file into string
-  std::ifstream file(source);
-  std::string content((std::istreambuf_iterator<char>(file)),
-                      std::istreambuf_iterator<char>());
-
-  unsigned int id = glCreateShader(type);
-  const char *src = content.c_str();
-  glShaderSource(id, 1, &src, nullptr);
-  glCompileShader(id);
-
-  int result;
-  glGetShaderiv(id, GL_COMPILE_STATUS, &result);
-  if (result == GL_FALSE) {
-    int length;
-    glGetShaderiv(id, GL_INFO_LOG_LENGTH, &length);
-    char *message = new char[length];
-    glGetShaderInfoLog(id, length, &length, message);
-    std::cout << "Failed to compile shader!" << std::endl;
-    std::cout << message << std::endl;
-    glDeleteShader(id);
-    delete[] message;
-    return 0;
-  }
-
-  return id;
-}
-
-unsigned int createShader(const std::string &vertexShader,
-                          const std::string &fragmentShader) {
-  unsigned int program = glCreateProgram();
-  unsigned int vs = compileShader(GL_VERTEX_SHADER, vertexShader);
-  unsigned int fs = compileShader(GL_FRAGMENT_SHADER, fragmentShader);
-
-  glAttachShader(program, vs);
-  glAttachShader(program, fs);
-  glLinkProgram(program);
-  glValidateProgram(program);
-
-  glDeleteShader(vs);
-  glDeleteShader(fs);
-
-  return program;
 }
 
 int main() {
