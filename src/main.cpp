@@ -2,6 +2,7 @@
 #include <GLFW/glfw3.h>
 #include <glad/gl.h>
 
+#include <Shader.hpp>
 #include <fstream>
 #include <iostream>
 
@@ -30,6 +31,7 @@ unsigned int compileShader(unsigned int type, const std::string &source) {
     std::cout << "Failed to compile shader!" << std::endl;
     std::cout << message << std::endl;
     glDeleteShader(id);
+    delete[] message;
     return 0;
   }
 
@@ -98,14 +100,13 @@ int main() {
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
   glEnableVertexAttribArray(0);
 
-  unsigned int shader =
-      createShader("assets/shaders/basic.vert", "assets/shaders/basic.frag");
+  Shader shader("assets/shaders/basic.vert", "assets/shaders/basic.frag");
 
   while (!glfwWindowShouldClose(window)) {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    glUseProgram(shader);
+    shader.use();
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);
 
