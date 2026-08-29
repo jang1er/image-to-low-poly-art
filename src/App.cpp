@@ -1,0 +1,53 @@
+#include <glad/gl.h>
+#include <spdlog/spdlog.h>
+
+#include <App.hpp>
+
+App::App(const WindowConfig& config) : window(config) {
+  if (!gladLoadGL(glfwGetProcAddress)) {
+    throw std::runtime_error("Failed to initialize GLAD");
+  }
+
+  // The window user pointer is the InputManager so that the static GLFW key
+  // callback can dispatch into it. App subscribes to InputManager for events
+  // that require application-level handling (e.g. escape to quit).
+  glfwSetWindowUserPointer(window.get(), &inputManager);
+  glfwSetKeyCallback(window.get(), &InputManager::keyCallback);
+  glfwSetFramebufferSizeCallback(window.get(), &App::framebufferSizeCallback);
+
+  state = std::make_shared<AppState>();
+
+  camera = std::make_unique<Camera>();
+  renderer = std::make_unique<Renderer>(state);
+
+  glViewport(0, 0, window.getWidth(), window.getHeight());
+
+  // Subscribe to key events that App itself cares about
+  inputManager.subscribe([this](int key, int action, int /*mods*/) {
+    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
+      glfwSetWindowShouldClose(window.get(), GLFW_TRUE);
+    }
+  });
+
+  spdlog::info("App initialized ({}x{})", window.getWidth(),
+               window.getHeight());
+}
+
+int App::run() {
+  while (!glfwWindowShouldClose(window.get())) {
+    glfwPollEvents();
+
+    camera->update(inputManager);
+    renderer->draw(*camera, window.getWidth(), window.getHeight());
+
+    glfwSwapBuffers(window.get());
+  }
+  return 0;
+}
+
+void App::framebufferSizeCallback(GLFWwindow* window, int width, int height) {
+  // The user pointer is InputManager, not App — so we just update the viewport
+  // directly. If App needs to react to resize events in the future, store App*
+  // as a second pointer or route it through InputManager.
+  glViewport(0, 0, width, height);
+}

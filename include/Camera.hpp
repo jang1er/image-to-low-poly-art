@@ -1,6 +1,9 @@
-#include "GLFW/glfw3.h"
-#include "glm/ext/matrix_float4x4.hpp"
-#include "glm/ext/vector_float3.hpp"
+#pragma once
+
+#include <InputManager.hpp>
+#include <glm/ext/matrix_float4x4.hpp>
+#include <glm/ext/vector_float3.hpp>
+
 class Camera {
  public:
   Camera() = default;
@@ -12,10 +15,11 @@ class Camera {
         defaultCameraFront(front),
         defaultCameraUp(up) {}
 
+  // Called once per frame. Reads held-key state so movement is smooth
+  // regardless of GLFW_REPEAT firing rate.
+  void update(const InputManager& input);
+
   glm::mat4 getViewMatrix() const;
-  static void keyCallback(GLFWwindow *window, int key, int scancode, int action,
-                          int mods);
-  void processKeyboardInput(int key, int scancode, int action, int mods);
 
   void setCameraSpeed(float speed) { cameraSpeed = speed; }
   float getCameraSpeed() const { return cameraSpeed; }

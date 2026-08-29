@@ -1,0 +1,80 @@
+#include <glad/gl.h>
+
+#include <Image/Image.hpp>
+#include <Renderer.hpp>
+#include <glm/ext/matrix_clip_space.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
+Renderer::Renderer(std::shared_ptr<const AppState> state)
+    : state(std::move(state)),
+      shader("assets/shaders/basic.vert", "assets/shaders/basic.frag") {
+  const Image image(this->state->imagePath.c_str());
+  const float aspectRatio = static_cast<float>(image.getWidth()) /
+                            static_cast<float>(image.getHeight());
+  texture = Texture(image);
+  setupQuad(aspectRatio);
+}
+
+Renderer::~Renderer() {
+  glDeleteVertexArrays(1, &VAO);
+  glDeleteBuffers(1, &VBO);
+  glDeleteBuffers(1, &EBO);
+}
+
+void Renderer::setupQuad(float aspectRatio) {
+  const float halfHeight = 0.5f;
+  const float halfWidth = halfHeight * aspectRatio;
+
+  float vertices[] = {
+      halfWidth,  halfHeight,  0.0f, 1.0f, 1.0f,  // top right
+      halfWidth,  -halfHeight, 0.0f, 1.0f, 0.0f,  // bottom right
+      -halfWidth, -halfHeight, 0.0f, 0.0f, 0.0f,  // bottom left
+      -halfWidth, halfHeight,  0.0f, 0.0f, 1.0f,  // top left
+  };
+
+  unsigned int indices[] = {
+      0, 1, 3,  // top right, bottom right, top left
+      1, 2, 3,  // bottom right, bottom left, top left
+  };
+
+  glGenVertexArrays(1, &VAO);
+  glBindVertexArray(VAO);
+
+  glGenBuffers(1, &VBO);
+  glBindBuffer(GL_ARRAY_BUFFER, VBO);
+  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+  glGenBuffers(1, &EBO);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
+               GL_STATIC_DRAW);
+
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+  glEnableVertexAttribArray(0);
+  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
+                        (void*)(3 * sizeof(float)));
+  glEnableVertexAttribArray(1);
+
+  glBindVertexArray(0);
+}
+
+void Renderer::draw(const Camera& camera, int viewportWidth,
+                    int viewportHeight) {
+  glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+  glClear(GL_COLOR_BUFFER_BIT);
+
+  const glm::mat4 projection = glm::perspective(
+      glm::radians(45.0f),
+      static_cast<float>(viewportWidth) / static_cast<float>(viewportHeight),
+      0.1f, 100.0f);
+
+  shader.use();
+  glUniformMatrix4fv(glGetUniformLocation(shader.ID, "projection"), 1, GL_FALSE,
+                     glm::value_ptr(projection));
+  glUniformMatrix4fv(glGetUniformLocation(shader.ID, "view"), 1, GL_FALSE,
+                     glm::value_ptr(camera.getViewMatrix()));
+
+  texture.bind();
+  glBindVertexArray(VAO);
+  glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+}

@@ -7,6 +7,7 @@
 
 class Texture {
  public:
+  Texture() : textureID(0) {}
   Texture(const Image& image, const unsigned int textureWrap = GL_REPEAT,
           const unsigned int minFilter = GL_LINEAR_MIPMAP_LINEAR,
           const unsigned int magFilter = GL_LINEAR);

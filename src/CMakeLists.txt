@@ -1,5 +1,7 @@
 add_executable(myProject
   main.cpp
+  App.cpp
+  InputManager.cpp
   Renderer.cpp
   Shader.cpp
   Image/stb_image_impl.cpp
