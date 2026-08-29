@@ -4,6 +4,7 @@ add_executable(myProject
   Shader.cpp
   Image/stb_image_impl.cpp
   Image/Image.cpp
+  Texture.cpp
 )
 
 target_include_directories(
