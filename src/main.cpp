@@ -1,15 +1,23 @@
 #include "Image/Image.hpp"
 #include "Texture.hpp"
+#include "glm/ext/matrix_clip_space.hpp"
 #define GLFW_INCLUDE_NONE  // stupid hack to stop clang from complaining
 #include <GLFW/glfw3.h>
 #include <glad/gl.h>
 
+#include <Camera.hpp>
 #include <Shader.hpp>
 #include <glm/glm.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include <iostream>
+
+int windowWidth = 800;
+int windowHeight = 600;
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
   glViewport(0, 0, width, height);
+  windowWidth = width;
+  windowHeight = height;
 }
 
 int main() {
@@ -32,7 +40,7 @@ int main() {
     return -1;
   }
 
-  glViewport(0, 0, 800, 600);
+  glViewport(0, 0, windowWidth, windowHeight);
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
   // load image
@@ -83,11 +91,26 @@ int main() {
 
   Shader shader("assets/shaders/basic.vert", "assets/shaders/basic.frag");
 
+  Camera camera;
+  glfwSetWindowUserPointer(window, &camera);
+  glfwSetKeyCallback(window, &Camera::keyCallback);
+
   while (!glfwWindowShouldClose(window)) {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
+    glm::mat4 projection = glm::perspective(
+        glm::radians(45.0f),
+        static_cast<float>(windowWidth) / static_cast<float>(windowHeight),
+        0.1f, 100.0f);
+
     shader.use();
+    int projectionLoc = glGetUniformLocation(shader.ID, "projection");
+    glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
+    int viewLoc = glGetUniformLocation(shader.ID, "view");
+    glUniformMatrix4fv(viewLoc, 1, GL_FALSE,
+                       glm::value_ptr(camera.getViewMatrix()));
+
     texture.bind();
     glBindVertexArray(VAO);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
