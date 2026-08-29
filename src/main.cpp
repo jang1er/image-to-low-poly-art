@@ -1,4 +1,5 @@
-#include "glm/ext/vector_float3.hpp"
+#include "Image/Image.hpp"
+#include "Texture.hpp"
 #define GLFW_INCLUDE_NONE  // stupid hack to stop clang from complaining
 #include <GLFW/glfw3.h>
 #include <glad/gl.h>
@@ -34,13 +35,29 @@ int main() {
   glViewport(0, 0, 800, 600);
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
+  // load image
+  Image image("assets/images/bear_cub_cropped.jpg");
+  Texture texture(image);
+  std::cout << "Image loaded: " << image.getWidth() << "x" << image.getHeight()
+            << " with " << image.getChannels() << " channels" << std::endl;
+
+  // scale square to image aspect ratio
+  float aspectRatio = static_cast<float>(image.getWidth()) /
+                      static_cast<float>(image.getHeight());
+  std::cout << "Aspect ratio: " << aspectRatio << std::endl;
+  const float halfHeight = 0.5f;
+  const float halfWidth = halfHeight * aspectRatio;
+
   float vertices[] = {
-      0.5f,  0.5f,  0.0f,  // top right
-      0.5f,  -0.5f, 0.0f,  // bottom right
-      -0.5f, 0.5f,  0.0f,  // top left
-      0.5f,  -0.5f, 0.0f,  // bottom right
-      -0.5f, -0.5f, 0.0f,  // bottom left
-      -0.5f, 0.5f,  0.0f   // top left
+      halfWidth,  halfHeight,  0.0f, 1.0f, 1.0f,  // 0: top right
+      halfWidth,  -halfHeight, 0.0f, 1.0f, 0.0f,  // 1: bottom right
+      -halfWidth, -halfHeight, 0.0f, 0.0f, 0.0f,  // 2: bottom left
+      -halfWidth, halfHeight,  0.0f, 0.0f, 1.0f   // 3: top left
+  };
+
+  unsigned int indices[] = {
+      0, 1, 3,  // first triangle: top right, bottom right, top left
+      1, 2, 3   // second triangle: bottom right, bottom left, top left
   };
 
   unsigned int VAO;
@@ -50,11 +67,19 @@ int main() {
   unsigned int VBO;
   glGenBuffers(1, &VBO);
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
-
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
+  unsigned int EBO;
+  glGenBuffers(1, &EBO);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
+               GL_STATIC_DRAW);
+
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *)0);
   glEnableVertexAttribArray(0);
+  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
+                        (void *)(3 * sizeof(float)));
+  glEnableVertexAttribArray(1);
 
   Shader shader("assets/shaders/basic.vert", "assets/shaders/basic.frag");
 
@@ -63,8 +88,9 @@ int main() {
     glClear(GL_COLOR_BUFFER_BIT);
 
     shader.use();
+    texture.bind();
     glBindVertexArray(VAO);
-    glDrawArrays(GL_TRIANGLES, 0, 6);
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
