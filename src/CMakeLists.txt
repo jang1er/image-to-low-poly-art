@@ -3,10 +3,13 @@ add_executable(myProject
   Renderer.cpp
   Shader.cpp
   Image/stb_image_impl.cpp
+  Image/Image.cpp
 )
 
 target_include_directories(
-myProject PRIVATE ${PROJECT_SOURCE_DIR}/include
+myProject PRIVATE
+  ${PROJECT_SOURCE_DIR}/include
+  ${PROJECT_SOURCE_DIR}/include/Image
 )
 
 target_link_libraries(myProject PRIVATE
