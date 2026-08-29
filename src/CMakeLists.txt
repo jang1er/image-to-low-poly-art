@@ -5,6 +5,7 @@ add_executable(myProject
   Image/stb_image_impl.cpp
   Image/Image.cpp
   Texture.cpp
+  Camera.cpp
 )
 
 target_include_directories(
