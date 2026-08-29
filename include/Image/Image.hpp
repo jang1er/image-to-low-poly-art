@@ -3,7 +3,7 @@
 #include <utility>
 class Image {
  public:
-  Image(const char *imagePath);
+  Image(const char *imagePath, const bool flipVertically = true);
   Image(const Image &other);
   Image &operator=(Image other);
   Image(Image &&other) noexcept;

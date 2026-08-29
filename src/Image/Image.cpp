@@ -4,8 +4,9 @@
 #include <algorithm>
 #include <iostream>
 
-Image::Image(const char *imagePath)
+Image::Image(const char *imagePath, const bool flipVertically)
     : width(0), height(0), channels(0), data(nullptr) {
+  stbi_set_flip_vertically_on_load(flipVertically);
   loadImage(imagePath);
 }
 
