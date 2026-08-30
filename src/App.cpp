@@ -2,6 +2,7 @@
 #include <spdlog/spdlog.h>
 
 #include <App.hpp>
+#include <opencv2/core/base.hpp>
 
 App::App(const WindowConfig& config) : window(config) {
   if (!gladLoadGL(glfwGetProcAddress)) {
@@ -26,6 +27,14 @@ App::App(const WindowConfig& config) : window(config) {
   inputManager.subscribe([this](int key, int action, int /*mods*/) {
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
       glfwSetWindowShouldClose(window.get(), GLFW_TRUE);
+    }
+
+    if (key == GLFW_KEY_1 && action == GLFW_PRESS) {
+      state->textureStep = TextureStep::Original;
+    }
+
+    if (key == GLFW_KEY_2 && action == GLFW_PRESS) {
+      state->textureStep = TextureStep::Filtered;
     }
   });
 

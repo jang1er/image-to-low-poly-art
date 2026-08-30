@@ -1,32 +1,28 @@
 #pragma once
 
-#include <utility>
+#include <opencv2/core.hpp>
+#include <string>
+
 class Image {
  public:
-  Image(const char *imagePath, const bool flipVertically = true);
-  Image(const Image &other);
-  Image &operator=(Image other);
-  Image(Image &&other) noexcept;
-  Image &operator=(Image &&other) noexcept;
-  ~Image();
+  Image() = default;
+  Image(const std::string& imagePath, bool flipVertically = true);
+  Image(const Image& other) = default;
+  Image(Image&& other) noexcept = default;
+  Image& operator=(const Image& other) = default;
+  Image& operator=(Image&& other) noexcept = default;
+
+  Image(const cv::Mat& mat);
+  Image& operator=(const cv::Mat& mat);
 
   int getWidth() const;
   int getHeight() const;
   int getChannels() const;
-  unsigned char *getData() const;
+  unsigned char* getData() const;
+
+  // Direct access to the underlying Mat (e.g. for OpenCV-based processing)
+  const cv::Mat& getMat() const { return mat; }
 
  private:
-  int width;
-  int height;
-  int channels;
-  unsigned char *data;
-
-  void loadImage(const char *imagePath);
-  friend void swap(Image &first, Image &second) noexcept {
-    using std::swap;
-    swap(first.width, second.width);
-    swap(first.height, second.height);
-    swap(first.channels, second.channels);
-    swap(first.data, second.data);
-  }
+  cv::Mat mat;
 };

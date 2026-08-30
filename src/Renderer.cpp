@@ -4,11 +4,13 @@
 #include <Renderer.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <iostream>
+#include <opencv2/imgproc.hpp>
 
 Renderer::Renderer(std::shared_ptr<const AppState> state)
     : state(std::move(state)),
       shader("assets/shaders/basic.vert", "assets/shaders/basic.frag") {
-  const Image image(this->state->imagePath.c_str());
+  image = Image(this->state->imagePath);
   const float aspectRatio = static_cast<float>(image.getWidth()) /
                             static_cast<float>(image.getHeight());
   texture = Texture(image);
@@ -68,13 +70,42 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
       static_cast<float>(viewportWidth) / static_cast<float>(viewportHeight),
       0.1f, 100.0f);
 
+  // bilateral filter
+  auto im = this->image.getMat();
+  cv::Mat filtered;
+  cv::bilateralFilter(im, filtered, 2, 40.0f, 20.0f);
+  filteredTexture = Texture(Image(filtered));
+
+  // k-means clustering
+
+  // Ramer–Douglas–Peucker algorithm
+
+  // delauny
+
+  // generate interpolated textures and render to texture
+
+  // select texture for display
+
   shader.use();
   glUniformMatrix4fv(glGetUniformLocation(shader.ID, "projection"), 1, GL_FALSE,
                      glm::value_ptr(projection));
   glUniformMatrix4fv(glGetUniformLocation(shader.ID, "view"), 1, GL_FALSE,
                      glm::value_ptr(camera.getViewMatrix()));
 
-  texture.bind();
+  // texture.bind();
+  // filtereTexture.bind();
+  bindSelectedTexture();
   glBindVertexArray(VAO);
   glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+}
+
+void Renderer::bindSelectedTexture() {
+  switch (state->textureStep) {
+    case TextureStep::Original:
+      texture.bind();
+      break;
+    case TextureStep::Filtered:
+      filteredTexture.bind();
+      break;
+  }
 }

@@ -18,11 +18,15 @@ class Renderer {
 
  private:
   void setupQuad(float aspectRatio);
+  void bindSelectedTexture();
 
   std::shared_ptr<const AppState> state;
 
   Shader shader;
   Texture texture;
+  Texture filteredTexture;
+
+  Image image;
 
   unsigned int VAO = 0;
   unsigned int VBO = 0;

@@ -14,7 +14,7 @@ class Texture {
   Texture(const std::string& path, const unsigned int textureWrap = GL_REPEAT,
           const unsigned int minFilter = GL_LINEAR_MIPMAP_LINEAR,
           const unsigned int magFilter = GL_LINEAR)
-      : Texture(Image(path.c_str()), textureWrap, minFilter, magFilter) {}
+      : Texture(Image(path), textureWrap, minFilter, magFilter) {}
 
   void bind() const;
   void unbind() const;

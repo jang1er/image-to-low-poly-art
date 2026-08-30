@@ -4,7 +4,6 @@ add_executable(myProject
   InputManager.cpp
   Renderer.cpp
   Shader.cpp
-  Image/stb_image_impl.cpp
   Image/Image.cpp
   Texture.cpp
   Camera.cpp
@@ -20,7 +19,6 @@ target_link_libraries(myProject PRIVATE
   delaunator
   spdlog::spdlog
   imgui
-  stb_image
   ${OpenCV_LIBS}
   OpenGL::GL
   glm::glm
