@@ -36,6 +36,10 @@ App::App(const WindowConfig& config) : window(config) {
     if (key == GLFW_KEY_2 && action == GLFW_PRESS) {
       state->textureStep = TextureStep::Filtered;
     }
+
+    if (key == GLFW_KEY_3 && action == GLFW_PRESS) {
+      state->textureStep = TextureStep::Clustered;
+    }
   });
 
   spdlog::info("App initialized ({}x{})", window.getWidth(),
@@ -47,7 +51,11 @@ int App::run() {
     glfwPollEvents();
 
     camera->update(inputManager);
+    auto start = std::chrono::high_resolution_clock::now();
     renderer->draw(*camera, window.getWidth(), window.getHeight());
+    auto end = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double> elapsed = end - start;
+    spdlog::info("Frame took {:.3f}ms", elapsed.count() * 1000);
 
     glfwSwapBuffers(window.get());
   }

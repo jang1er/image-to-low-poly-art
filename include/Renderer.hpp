@@ -25,6 +25,7 @@ class Renderer {
   Shader shader;
   Texture texture;
   Texture filteredTexture;
+  Texture clusteredTexture;
 
   Image image;
 

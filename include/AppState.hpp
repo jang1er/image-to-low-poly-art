@@ -2,10 +2,7 @@
 
 #include <string>
 
-enum TextureStep {
-  Original,
-  Filtered,
-};
+enum TextureStep { Original, Filtered, Clustered, LowPoly };
 
 // Plain data. Shared via shared_ptr<AppState> (mutable) or
 // shared_ptr<const AppState> (read-only, e.g. pipeline).
@@ -13,6 +10,16 @@ enum TextureStep {
 struct AppState {
   std::string imagePath = "assets/images/bear_cub_cropped.jpg";
   TextureStep textureStep = TextureStep::Original;
+  // opencv settings
+  int openCvSeed = 12345;
+  // bilateral filter parameters
+  float preFilterSigmaColor = 20.0f;
+  float preFilterSigmaDepth = 40.0f;
+  unsigned int preFilterKernelSize = 2;
+  // k-means clustering parameters
+  int kMeansClusters = 6;
+  int kMeansMaxIterations = 10;
+  float kMeansErrorThreshold = 1.0f;
 
   // Future pipeline knobs go here, e.g.:
   // int   kMeansClusters = 8;
