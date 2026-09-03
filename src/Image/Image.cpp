@@ -3,7 +3,8 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 
-Image::Image(const std::string& imagePath, bool flipVertically) {
+Image::Image(const std::string& imagePath, bool flipVertically)
+    : imagePath(imagePath) {
   mat = cv::imread(imagePath);
   if (mat.empty()) {
     std::cerr << "Failed to load image: " << imagePath << std::endl;

@@ -6,6 +6,9 @@
 #include <Texture.hpp>
 #include <memory>
 
+#include "BilateralFilter.hpp"
+#include "KMeans.hpp"
+
 class Renderer {
  public:
   explicit Renderer(std::shared_ptr<const AppState> state);
@@ -32,4 +35,7 @@ class Renderer {
   unsigned int VAO = 0;
   unsigned int VBO = 0;
   unsigned int EBO = 0;
+
+  BilateralFilterStep bilateralFilter;
+  KMeansStep kMeansStep;
 };

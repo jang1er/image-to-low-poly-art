@@ -7,12 +7,16 @@ add_executable(myProject
   Image/Image.cpp
   Texture.cpp
   Camera.cpp
+  ProcessingSteps/BilateralFilter.cpp
+  ProcessingSteps/KMeans.cpp
 )
 
 target_include_directories(
 myProject PRIVATE
   ${PROJECT_SOURCE_DIR}/include
   ${PROJECT_SOURCE_DIR}/include/Image
+  ${PROJECT_SOURCE_DIR}/include/ProcessingSteps
+  ${PROJECT_SOURCE_DIR}/include/Utils
 )
 
 target_link_libraries(myProject PRIVATE

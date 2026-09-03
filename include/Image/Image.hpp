@@ -22,7 +22,9 @@ class Image {
 
   // Direct access to the underlying Mat (e.g. for OpenCV-based processing)
   const cv::Mat& getMat() const { return mat; }
+  const std::string& getImagePath() const { return imagePath; }
 
  private:
   cv::Mat mat;
+  std::string imagePath;
 };

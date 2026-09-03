@@ -1,28 +1,44 @@
 #pragma once
-
 #include <string>
 
 enum TextureStep { Original, Filtered, Clustered, LowPoly };
 
+struct BilateralFilterSettings {
+  struct Defaults {
+    static constexpr float preFilterSigmaColor = 20.0f;
+    static constexpr float preFilterSigmaDepth = 40.0f;
+    static constexpr unsigned int preFilterKernelSize = 2;
+  };
+
+  float preFilterSigmaColor = Defaults::preFilterSigmaColor;
+  float preFilterSigmaDepth = Defaults::preFilterSigmaDepth;
+  unsigned int preFilterKernelSize = Defaults::preFilterKernelSize;
+
+  bool operator==(const BilateralFilterSettings&) const = default;
+};
+
+struct KMeansSettings {
+  struct Defaults {
+    static constexpr int kMeansClusters = 8;
+    static constexpr int kMeansMaxIterations = 10;
+    static constexpr float kMeansErrorThreshold = 1.0f;
+  };
+
+  int kMeansClusters = Defaults::kMeansClusters;
+  int kMeansMaxIterations = Defaults::kMeansMaxIterations;
+  float kMeansErrorThreshold = Defaults::kMeansErrorThreshold;
+
+  bool operator==(const KMeansSettings&) const = default;
+};
+
 // Plain data. Shared via shared_ptr<AppState> (mutable) or
 // shared_ptr<const AppState> (read-only, e.g. pipeline).
-// Add fields here as pipeline configuration grows.
 struct AppState {
   std::string imagePath = "assets/images/bear_cub_cropped.jpg";
   TextureStep textureStep = TextureStep::Original;
   // opencv settings
   int openCvSeed = 12345;
-  // bilateral filter parameters
-  float preFilterSigmaColor = 20.0f;
-  float preFilterSigmaDepth = 40.0f;
-  unsigned int preFilterKernelSize = 2;
-  // k-means clustering parameters
-  int kMeansClusters = 6;
-  int kMeansMaxIterations = 10;
-  float kMeansErrorThreshold = 1.0f;
 
-  // Future pipeline knobs go here, e.g.:
-  // int   kMeansClusters = 8;
-  // float preFilterSigma = 1.0f;
-  // float exportScale    = 2.0f;
+  BilateralFilterSettings bilateralFilterSettings;
+  KMeansSettings kMeansSettings;
 };
