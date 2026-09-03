@@ -12,7 +12,9 @@
 
 Renderer::Renderer(std::shared_ptr<const AppState> state)
     : state(std::move(state)),
-      shader("assets/shaders/basic.vert", "assets/shaders/basic.frag") {
+      shader("assets/shaders/basic.vert", "assets/shaders/basic.frag"),
+      bilateralFilter(this->state),
+      kMeansStep(this->state) {
   image = Image(this->state->imagePath);
   const float aspectRatio = static_cast<float>(image.getWidth()) /
                             static_cast<float>(image.getHeight());
@@ -65,6 +67,8 @@ void Renderer::setupQuad(float aspectRatio) {
 
 void Renderer::draw(const Camera& camera, int viewportWidth,
                     int viewportHeight) {
+  bool stateChanged = false;
+
   glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -78,10 +82,12 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
 
   // bilateral filter
   auto im = this->image.getMat();
-  cv::Mat filtered;
   auto filterStart = std::chrono::high_resolution_clock::now();
-  cv::bilateralFilter(im, filtered, state->preFilterKernelSize,
-                      state->preFilterSigmaDepth, state->preFilterSigmaColor);
+  stateChanged |= bilateralFilter.stateChanged();
+  if (stateChanged) {
+    bilateralFilter.process(im);  // process changed state
+  }
+  cv::Mat filtered = bilateralFilter.getResult();
   auto filterTime = Timing::getElapsedMilliseconds(filterStart);
   spdlog::info("Filter time: {} ms", filterTime);
   filteredTexture = Texture(Image(filtered));
@@ -89,29 +95,11 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
   // k-means clustering
   // Reshape to a flat list of pixels: (rows*cols, channels) with CV_32F
   auto clusterStart = std::chrono::high_resolution_clock::now();
-
-  const int imageRows = filtered.rows;
-  const int imageCols = filtered.cols;
-  cv::Mat data;
-  filtered.convertTo(data, CV_32F);
-  data = data.reshape(1, imageRows * imageCols);  // each row = one pixel
-  cv::TermCriteria criteria(cv::TermCriteria::EPS + cv::TermCriteria::MAX_ITER,
-                            state->kMeansMaxIterations,
-                            state->kMeansErrorThreshold);
-  cv::setRNGSeed(this->state->openCvSeed);
-  cv::Mat labels, centers;
-  cv::kmeans(data, state->kMeansClusters, labels, criteria, 1,
-             cv::KMEANS_RANDOM_CENTERS, centers);
-
-  // Rebuild the image: for each pixel, write the quantized centroid color
-  cv::Mat clustered(imageRows, imageCols, filtered.type());
-  for (int i = 0; i < imageRows * imageCols; i++) {
-    const int clusterIdx = labels.at<int>(i);
-    const cv::Vec3f& center = centers.at<cv::Vec3f>(clusterIdx);
-    clustered.at<cv::Vec3b>(i / imageCols, i % imageCols) =
-        cv::Vec3b(static_cast<uchar>(center[0]), static_cast<uchar>(center[1]),
-                  static_cast<uchar>(center[2]));
+  stateChanged |= kMeansStep.stateChanged();
+  if (stateChanged) {
+    kMeansStep.process(filtered);  // process changed state
   }
+  cv::Mat clustered = kMeansStep.getResult();
   auto clusterTime = Timing::getElapsedMilliseconds(clusterStart);
   spdlog::info("Cluster time: {} ms", clusterTime);
 
