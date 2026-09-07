@@ -9,6 +9,9 @@ add_executable(myProject
   Camera.cpp
   ProcessingSteps/BilateralFilter.cpp
   ProcessingSteps/KMeans.cpp
+  ProcessingSteps/Contour.cpp
+  ProcessingSteps/Triangulation.cpp
+  ProcessingSteps/TextureConversion.cpp
 )
 
 target_include_directories(
