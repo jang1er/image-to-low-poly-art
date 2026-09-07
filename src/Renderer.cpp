@@ -5,17 +5,25 @@
 #include <Utils/Timing.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <iostream>
 #include <opencv2/core/types.hpp>
 #include <opencv2/imgproc.hpp>
 
 #include "spdlog/spdlog.h"
 
-Renderer::Renderer(std::shared_ptr<const AppState> state)
+Renderer::Renderer(std::shared_ptr<const AppState> state,
+                   std::function<void(int&, int&)> windowSizeCallback)
     : state(std::move(state)),
+      windowSizeCallback(std::move(windowSizeCallback)),
       shader("assets/shaders/basic.vert", "assets/shaders/basic.frag"),
       bilateralFilter(this->state),
-      kMeansStep(this->state) {
+      kMeansStep(this->state),
+      contourStep(this->state),
+      triangulationStep(this->state),
+      textureConversionStep(this->state, windowSizeCallback) {
   image = Image(this->state->imagePath);
+  spdlog::info("Image loaded. Width: {}, Height: {}", image.getWidth(),
+               image.getHeight());
   const float aspectRatio = static_cast<float>(image.getWidth()) /
                             static_cast<float>(image.getHeight());
   texture = Texture(image);
@@ -99,17 +107,41 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
   if (stateChanged) {
     kMeansStep.process(filtered);  // process changed state
   }
-  cv::Mat clustered = kMeansStep.getResult();
+
+  auto clusterResult = kMeansStep.getResult();
+  cv::Mat clustered = clusterResult.clusteredImage;
   auto clusterTime = Timing::getElapsedMilliseconds(clusterStart);
   spdlog::info("Cluster time: {} ms", clusterTime);
 
   clusteredTexture = Texture(Image(clustered));
 
-  // Ramer–Douglas–Peucker algorithm
+  // Contour extraction and Ramer–Douglas–Peucker algorithm
+  stateChanged |= contourStep.stateChanged();
+  if (stateChanged) {
+    std::cout << "Processing contours..." << std::endl;
+    contourStep.process(
+        clustered, clusterResult.labelMap,
+        state->kMeansSettings.kMeansClusters);  // process changed state
+  }
+  auto contourResult = contourStep.getResult();
 
   // delauny
+  stateChanged |= triangulationStep.stateChanged();
+  if (stateChanged) {
+    triangulationStep.process(contourResult, image.getWidth(),
+                              image.getHeight());  // process changed state
+  }
+  auto triangulationResult = triangulationStep.getResult();
+  std::cout << clusterResult.centroids << std::endl;
 
   // generate interpolated textures and render to texture
+  stateChanged |= textureConversionStep.stateChanged();
+  if (stateChanged) {
+    textureConversionStep.process(
+        triangulationResult.vertices, triangulationResult.triangles,
+        clusterResult.labelMap, clusterResult.centroids, image.getWidth(),
+        image.getHeight());  // process changed state
+  }
 
   // select texture for display
 

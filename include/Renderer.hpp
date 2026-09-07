@@ -4,14 +4,19 @@
 #include <Camera.hpp>
 #include <Shader.hpp>
 #include <Texture.hpp>
+#include <functional>
 #include <memory>
 
 #include "BilateralFilter.hpp"
+#include "Contour.hpp"
 #include "KMeans.hpp"
+#include "TextureConversion.hpp"
+#include "Triangulation.hpp"
 
 class Renderer {
  public:
-  explicit Renderer(std::shared_ptr<const AppState> state);
+  explicit Renderer(std::shared_ptr<const AppState> state,
+                    std::function<void(int&, int&)> windowSizeCallback);
   ~Renderer();
 
   Renderer(const Renderer&) = delete;
@@ -24,6 +29,7 @@ class Renderer {
   void bindSelectedTexture();
 
   std::shared_ptr<const AppState> state;
+  std::function<void(int&, int&)> windowSizeCallback;
 
   Shader shader;
   Texture texture;
@@ -38,4 +44,7 @@ class Renderer {
 
   BilateralFilterStep bilateralFilter;
   KMeansStep kMeansStep;
+  ContourStep contourStep;
+  TriangulationStep triangulationStep;
+  TextureConversionStep textureConversionStep;
 };
