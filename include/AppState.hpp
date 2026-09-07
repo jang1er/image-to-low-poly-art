@@ -19,7 +19,7 @@ struct BilateralFilterSettings {
 
 struct KMeansSettings {
   struct Defaults {
-    static constexpr int kMeansClusters = 8;
+    static constexpr int kMeansClusters = 4;
     static constexpr int kMeansMaxIterations = 10;
     static constexpr float kMeansErrorThreshold = 1.0f;
   };
@@ -29,6 +29,18 @@ struct KMeansSettings {
   float kMeansErrorThreshold = Defaults::kMeansErrorThreshold;
 
   bool operator==(const KMeansSettings&) const = default;
+};
+
+struct ContourSettings {
+  struct Defaults {
+    static constexpr float epsilon = 3.0f;
+    static constexpr unsigned int minContourSize = 3;
+  };
+
+  float epsilon = Defaults::epsilon;
+  unsigned int minContourSize = Defaults::minContourSize;
+
+  bool operator==(const ContourSettings&) const = default;
 };
 
 // Plain data. Shared via shared_ptr<AppState> (mutable) or
@@ -41,4 +53,5 @@ struct AppState {
 
   BilateralFilterSettings bilateralFilterSettings;
   KMeansSettings kMeansSettings;
+  ContourSettings contourSettings;
 };
