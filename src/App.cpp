@@ -4,6 +4,8 @@
 #include <App.hpp>
 #include <opencv2/core/base.hpp>
 
+#include "GLFW/glfw3.h"
+
 App::App(const WindowConfig& config) : window(config) {
   if (!gladLoadGL(glfwGetProcAddress)) {
     throw std::runtime_error("Failed to initialize GLAD");
@@ -19,7 +21,9 @@ App::App(const WindowConfig& config) : window(config) {
   state = std::make_shared<AppState>();
 
   camera = std::make_unique<Camera>();
-  renderer = std::make_unique<Renderer>(state);
+  renderer = std::make_unique<Renderer>(state, [&](int& width, int& height) {
+    glfwGetFramebufferSize(window.get(), &width, &height);
+  });
 
   glViewport(0, 0, window.getWidth(), window.getHeight());
 
