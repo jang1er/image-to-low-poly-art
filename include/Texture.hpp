@@ -8,6 +8,7 @@
 class Texture {
  public:
   Texture() : textureID(0) {}
+  Texture(unsigned int textureID) : textureID(textureID) {}
   Texture(const Image& image, const unsigned int textureWrap = GL_REPEAT,
           const unsigned int minFilter = GL_LINEAR_MIPMAP_LINEAR,
           const unsigned int magFilter = GL_LINEAR);
@@ -23,7 +24,3 @@ class Texture {
  private:
   unsigned int textureID;
 };
-
-namespace TextureUtils {
-unsigned int channelsToGLFormat(int channels);
-}  // namespace TextureUtils

@@ -2,6 +2,8 @@
 #include <iostream>
 #include <ostream>
 
+#include "Conversion.hpp"
+
 Texture::Texture(const Image& image, const unsigned int textureWrap,
                  const unsigned int minFilter, const unsigned int magFilter) {
   glGenTextures(1, &textureID);
@@ -18,7 +20,7 @@ Texture::Texture(const Image& image, const unsigned int textureWrap,
   }
 
   const unsigned int format =
-      TextureUtils::channelsToGLFormat(image.getChannels());
+      Conversion::Texture::channelsToGLFormat(image.getChannels());
 
   glTexImage2D(GL_TEXTURE_2D, 0, static_cast<int>(format), image.getWidth(),
                image.getHeight(), 0, format, GL_UNSIGNED_BYTE, image.getData());
@@ -34,19 +36,3 @@ Texture::Texture(const Image& image, const unsigned int textureWrap,
 
 void Texture::bind() const { glBindTexture(GL_TEXTURE_2D, textureID); }
 void Texture::unbind() const { glBindTexture(GL_TEXTURE_2D, 0); }
-
-unsigned int TextureUtils::channelsToGLFormat(int channels) {
-  switch (channels) {
-    case 1:
-      return GL_RED;
-    case 2:
-      return GL_RG;
-    case 3:
-      return GL_RGB;
-    case 4:
-      return GL_RGBA;
-    default:
-      throw std::runtime_error("Unsupported channel count: " +
-                               std::to_string(channels));
-  }
-}
