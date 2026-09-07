@@ -6,16 +6,22 @@
 #include <opencv2/core/mat.hpp>
 #include <optional>
 
-class KMeansStep : public IProcessingStep<cv::Mat> {
+struct KMeansReturn {
+  cv::Mat clusteredImage;
+  cv::Mat labelMap;
+  cv::Mat centroids;
+};
+
+class KMeansStep : public IProcessingStep<KMeansReturn> {
  public:
   KMeansStep(std::shared_ptr<const AppState> state);
 
   bool stateChanged() override;
-  cv::Mat& getResult() override;
+  KMeansReturn& getResult() override;
   void process(cv::Mat& image);
 
  private:
   std::shared_ptr<const AppState> state;
   std::optional<KMeansSettings> lastSettings;
-  cv::Mat result;
+  KMeansReturn result;
 };
