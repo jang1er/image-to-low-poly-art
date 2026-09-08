@@ -1,6 +1,5 @@
 #include <ProcessingSteps/TextureConversion.hpp>
 #include <cstddef>
-#include <iostream>
 #include <opencv2/core/mat.hpp>
 
 #include "Conversion.hpp"
@@ -25,9 +24,10 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
 
     cv::Point center = Geometric::getCenterOfTriangle(p0, p1, p2);
     // get color from centroids
-    const int label = labels.at<int>(center.x, center.y);
-    const cv::Vec3b color = centroids.at<cv::Vec3b>(label);
-    const glm::vec3 rgbColor = Conversion::Rendering::BGRtoFloatRGB(color);
+    const int label = labels.at<int>(center.y, center.x);
+    const cv::Vec3f color = centroids.at<cv::Vec3f>(label);
+    const glm::vec3 rgbColor = {color[0] / 255.0f, color[1] / 255.0f,
+                                color[2] / 255.0f};
 
     for (const cv::Point& p : {p0, p1, p2}) {
       const glm::vec2 ndc =
@@ -56,10 +56,50 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   glEnableVertexAttribArray(1);
 
   // dispatch render to into custom framebuffer
+  spdlog::info("generating framebuffer");
+  GLuint framebuffer;
+  glGenFramebuffers(1, &framebuffer);
+  glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
 
-  // extract texture from framebuffer
+  spdlog::info("framebuffer texture");
+  GLuint framebufferTexture;
+  glGenTextures(1, &framebufferTexture);
+  glBindTexture(GL_TEXTURE_2D, framebufferTexture);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, imageWidth * 4, imageHeight * 4, 0,
+               GL_RGB, GL_UNSIGNED_BYTE, 0);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, framebufferTexture,
+                       0);
+
+  GLenum drawBuffers[1] = {GL_COLOR_ATTACHMENT0};
+  glDrawBuffers(1, drawBuffers);
+
+  if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+    spdlog::error("Framebuffer is not complete");
+    return;
+  }
+  spdlog::info("starting render to framebuffer");
+
+  // bind framebuffer and draw
+  glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+  glViewport(0, 0, imageWidth * 4, imageHeight * 4);
+  glClear(GL_COLOR_BUFFER_BIT);
+  shader.use();
+  glDrawArrays(GL_TRIANGLES, 0, numVertices);
+
+  // create texture from framebuffer
+  texture = Texture(framebufferTexture);
+  spdlog::info("framebuffer texture created");
 
   // delete buffers
   glDeleteBuffers(1, &vbo);
   glDeleteVertexArrays(1, &vao);
+  spdlog::info("buffers deleted");
+  // unbind custom framebuffer and restore viewport
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  int windowWidth, windowHeight;
+  windowSizeCallback(windowWidth, windowHeight);
+  glViewport(0, 0, windowWidth, windowHeight);
+  spdlog::info("viewport restored");
 }

@@ -44,6 +44,10 @@ App::App(const WindowConfig& config) : window(config) {
     if (key == GLFW_KEY_3 && action == GLFW_PRESS) {
       state->textureStep = TextureStep::Clustered;
     }
+
+    if (key == GLFW_KEY_4 && action == GLFW_PRESS) {
+      state->textureStep = TextureStep::LowPoly;
+    }
   });
 
   spdlog::info("App initialized ({}x{})", window.getWidth(),

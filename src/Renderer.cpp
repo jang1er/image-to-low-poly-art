@@ -20,7 +20,7 @@ Renderer::Renderer(std::shared_ptr<const AppState> state,
       kMeansStep(this->state),
       contourStep(this->state),
       triangulationStep(this->state),
-      textureConversionStep(this->state, windowSizeCallback) {
+      textureConversionStep(this->state, this->windowSizeCallback) {
   image = Image(this->state->imagePath);
   spdlog::info("Image loaded. Width: {}, Height: {}", image.getWidth(),
                image.getHeight());
@@ -142,6 +142,7 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
         clusterResult.labelMap, clusterResult.centroids, image.getWidth(),
         image.getHeight());  // process changed state
   }
+  lowpolyTexture = textureConversionStep.getResult();
 
   // select texture for display
 
@@ -168,6 +169,9 @@ void Renderer::bindSelectedTexture() {
       break;
     case TextureStep::Clustered:
       clusteredTexture.bind();
+      break;
+    case TextureStep::LowPoly:
+      lowpolyTexture.bind();
       break;
     default:
       texture.bind();

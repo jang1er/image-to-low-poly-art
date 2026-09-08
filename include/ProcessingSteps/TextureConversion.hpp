@@ -6,13 +6,18 @@
 
 #include "AppState.hpp"
 #include "ProcessingStep.hpp"
+#include "Shader.hpp"
 #include "Texture.hpp"
 class TextureConversionStep : public IProcessingStep<Texture> {
  public:
-  TextureConversionStep() = default;
-  TextureConversionStep(std::shared_ptr<const AppState> state,
-                        std::function<void(int&, int&)> windowSizeCallback)
-      : state(state), windowSizeCallback(windowSizeCallback) {}
+  TextureConversionStep() = delete;
+  TextureConversionStep(
+      std::shared_ptr<const AppState> state,
+      const std::function<void(int&, int&)>& windowSizeCallback)
+      : state(state),
+        windowSizeCallback(windowSizeCallback),
+        shader("assets/shaders/texture_gen.vert",
+               "assets/shaders/texture_gen.frag") {}
 
   bool stateChanged() override { return false; }
 
@@ -26,6 +31,7 @@ class TextureConversionStep : public IProcessingStep<Texture> {
  private:
   std::shared_ptr<const AppState> state;
   std::function<void(int&, int&)> windowSizeCallback;
+  Shader shader;
 
   Texture texture;
   unsigned int vao;

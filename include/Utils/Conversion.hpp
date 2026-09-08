@@ -33,7 +33,7 @@ inline glm::vec2 toNDC(cv::Point p, int imageWidth, int imageHeight) {
   const float H = static_cast<float>(imageHeight - 1);
   return {
       (static_cast<float>(p.x) / W) * 2.0f - 1.0f,
-      -((static_cast<float>(p.y) / H) * 2.0f - 1.0f),
+      ((static_cast<float>(p.y) / H) * 2.0f - 1.0f),
   };
 }
 

@@ -1,7 +1,7 @@
 #version 460 core
 in vec3 Colour;
-layout(location = 0) out vec4 FragColor;
+layout(location = 0) out vec3 FragColor;
 
 void main() {
-    FragColor = vec4(Colour, 1.0);
+    FragColor = Colour;
 }

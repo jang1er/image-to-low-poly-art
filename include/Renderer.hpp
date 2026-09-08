@@ -35,6 +35,7 @@ class Renderer {
   Texture texture;
   Texture filteredTexture;
   Texture clusteredTexture;
+  Texture lowpolyTexture;
 
   Image image;
 
