@@ -1,13 +1,13 @@
 #pragma once
 
+#include <Rendering/Texture.hpp>
 #include <cstddef>
 #include <memory>
 #include <opencv2/core/types.hpp>
 
-#include "AppState.hpp"
+#include "Application/AppState.hpp"
 #include "ProcessingStep.hpp"
-#include "Shader.hpp"
-#include "Texture.hpp"
+#include "Rendering/Shader.hpp"
 class TextureConversionStep : public IProcessingStep<Texture> {
  public:
   TextureConversionStep() = delete;

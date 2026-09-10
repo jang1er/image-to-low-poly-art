@@ -5,7 +5,7 @@
 #include <opencv2/core/types.hpp>
 #include <vector>
 
-#include "AppState.hpp"
+#include "Application/AppState.hpp"
 #include "ProcessingStep.hpp"
 
 // Output of the triangulation step.

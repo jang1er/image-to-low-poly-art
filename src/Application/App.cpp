@@ -1,7 +1,7 @@
 #include <glad/gl.h>
 #include <spdlog/spdlog.h>
 
-#include <App.hpp>
+#include <Application/App.hpp>
 #include <opencv2/core/base.hpp>
 
 #include "GLFW/glfw3.h"

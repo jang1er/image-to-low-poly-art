@@ -1,13 +1,13 @@
 #pragma once
 
-#include <AppState.hpp>
-#include <Camera.hpp>
-#include <Shader.hpp>
-#include <Texture.hpp>
+#include <Rendering/Shader.hpp>
+#include <Rendering/Texture.hpp>
 #include <functional>
 #include <memory>
 
+#include "AppState.hpp"
 #include "BilateralFilter.hpp"
+#include "Camera.hpp"
 #include "Contour.hpp"
 #include "KMeans.hpp"
 #include "TextureConversion.hpp"

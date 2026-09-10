@@ -19,7 +19,7 @@ struct BilateralFilterSettings {
 
 struct KMeansSettings {
   struct Defaults {
-    static constexpr int kMeansClusters = 12;
+    static constexpr int kMeansClusters = 16;
     static constexpr int kMeansMaxIterations = 10;
     static constexpr float kMeansErrorThreshold = 1.0f;
   };

@@ -1,11 +1,12 @@
 #pragma once
 
-#include <AppState.hpp>
-#include <Camera.hpp>
-#include <InputManager.hpp>
-#include <Renderer.hpp>
-#include <Window.hpp>
 #include <memory>
+
+#include "AppState.hpp"
+#include "Camera.hpp"
+#include "InputManager.hpp"
+#include "Renderer.hpp"
+#include "Window.hpp"
 
 class App {
  public:

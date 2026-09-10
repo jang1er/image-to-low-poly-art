@@ -1,18 +1,11 @@
 add_executable(myProject
-  main.cpp
-  App.cpp
-  InputManager.cpp
-  Renderer.cpp
-  Shader.cpp
-  Image/Image.cpp
-  Texture.cpp
-  Camera.cpp
-  ProcessingSteps/BilateralFilter.cpp
-  ProcessingSteps/KMeans.cpp
-  ProcessingSteps/Contour.cpp
-  ProcessingSteps/Triangulation.cpp
-  ProcessingSteps/TextureConversion.cpp
+    main.cpp
 )
+
+add_subdirectory(Application)
+add_subdirectory(Image)
+add_subdirectory(ProcessingSteps)
+add_subdirectory(Rendering)
 
 target_include_directories(
 myProject PRIVATE
@@ -20,6 +13,8 @@ myProject PRIVATE
   ${PROJECT_SOURCE_DIR}/include/Image
   ${PROJECT_SOURCE_DIR}/include/ProcessingSteps
   ${PROJECT_SOURCE_DIR}/include/Utils
+  ${PROJECT_SOURCE_DIR}/include/Rendering
+  ${PROJECT_SOURCE_DIR}/include/Application
 )
 
 target_link_libraries(myProject PRIVATE

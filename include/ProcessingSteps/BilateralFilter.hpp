@@ -1,10 +1,10 @@
 #pragma once
 
+#include <Application/AppState.hpp>
 #include <memory>
 #include <opencv2/core.hpp>
 #include <optional>
 
-#include "AppState.hpp"
 #include "ProcessingStep.hpp"
 
 class BilateralFilterStep : public IProcessingStep<cv::Mat> {

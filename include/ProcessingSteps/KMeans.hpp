@@ -1,10 +1,11 @@
 #pragma once
 
-#include <AppState.hpp>
 #include <ProcessingStep.hpp>
 #include <memory>
 #include <opencv2/core/mat.hpp>
 #include <optional>
+
+#include "Application/AppState.hpp"
 
 struct KMeansReturn {
   cv::Mat clusteredImage;

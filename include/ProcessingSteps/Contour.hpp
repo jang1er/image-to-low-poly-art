@@ -1,11 +1,11 @@
 #pragma once
 
+#include <Application/AppState.hpp>
 #include <memory>
 #include <opencv2/core/types.hpp>
 #include <optional>
 #include <vector>
 
-#include "AppState.hpp"
 #include "ProcessingStep.hpp"
 class ContourStep : public IProcessingStep<std::vector<cv::Point>> {
  public:
