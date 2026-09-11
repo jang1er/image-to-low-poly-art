@@ -6,6 +6,7 @@ add_subdirectory(Application)
 add_subdirectory(Image)
 add_subdirectory(ProcessingSteps)
 add_subdirectory(Rendering)
+add_subdirectory(UI)
 
 target_include_directories(
 myProject PRIVATE
@@ -15,6 +16,7 @@ myProject PRIVATE
   ${PROJECT_SOURCE_DIR}/include/Utils
   ${PROJECT_SOURCE_DIR}/include/Rendering
   ${PROJECT_SOURCE_DIR}/include/Application
+  ${PROJECT_SOURCE_DIR}/include/UI
 )
 
 target_link_libraries(myProject PRIVATE

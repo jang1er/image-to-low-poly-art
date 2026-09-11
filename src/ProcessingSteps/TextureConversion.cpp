@@ -41,7 +41,6 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   }
 
   const unsigned int numVertices = vboData.size() / 5;
-  spdlog::info("numVertices: {}", numVertices);
   // build vao and vbo
   glGenVertexArrays(1, &vao);
   glBindVertexArray(vao);
@@ -56,12 +55,10 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   glEnableVertexAttribArray(1);
 
   // dispatch render to into custom framebuffer
-  spdlog::info("generating framebuffer");
   GLuint framebuffer;
   glGenFramebuffers(1, &framebuffer);
   glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
 
-  spdlog::info("framebuffer texture");
   GLuint framebufferTexture;
   glGenTextures(1, &framebufferTexture);
   glBindTexture(GL_TEXTURE_2D, framebufferTexture);
@@ -79,7 +76,6 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
     spdlog::error("Framebuffer is not complete");
     return;
   }
-  spdlog::info("starting render to framebuffer");
 
   // bind framebuffer and draw
   glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
@@ -90,16 +86,14 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
 
   // create texture from framebuffer
   texture = Texture(framebufferTexture);
-  spdlog::info("framebuffer texture created");
 
   // delete buffers
   glDeleteBuffers(1, &vbo);
   glDeleteVertexArrays(1, &vao);
-  spdlog::info("buffers deleted");
+
   // unbind custom framebuffer and restore viewport
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
   int windowWidth, windowHeight;
   windowSizeCallback(windowWidth, windowHeight);
   glViewport(0, 0, windowWidth, windowHeight);
-  spdlog::info("viewport restored");
 }

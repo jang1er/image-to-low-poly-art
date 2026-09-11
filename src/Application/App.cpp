@@ -5,6 +5,9 @@
 #include <opencv2/core/base.hpp>
 
 #include "GLFW/glfw3.h"
+#include "imgui.h"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_opengl3.h"
 
 App::App(const WindowConfig& config) : window(config) {
   if (!gladLoadGL(glfwGetProcAddress)) {
@@ -50,21 +53,46 @@ App::App(const WindowConfig& config) : window(config) {
     }
   });
 
+  IMGUI_CHECKVERSION();
+  ImGui::CreateContext();
+  ImGuiIO& io = ImGui::GetIO();
+  io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+
+  ImGui_ImplGlfw_InitForOpenGL(window.get(), true);
+  ImGui_ImplOpenGL3_Init();
+
   spdlog::info("App initialized ({}x{})", window.getWidth(),
                window.getHeight());
+}
+
+App::~App() {
+  // properly cleanup imgui relevant resources
+  ImGui_ImplOpenGL3_Shutdown();
+  ImGui_ImplGlfw_Shutdown();
+  ImGui::DestroyContext();
 }
 
 int App::run() {
   while (!glfwWindowShouldClose(window.get())) {
     glfwPollEvents();
 
+    // ImGui
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+
     camera->update(inputManager);
     auto start = std::chrono::high_resolution_clock::now();
     renderer->draw(*camera, window.getWidth(), window.getHeight());
+
+    this->appUI.render(*state);
+
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
     auto end = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double> elapsed = end - start;
     spdlog::info("Frame took {:.3f}ms", elapsed.count() * 1000);
-
     glfwSwapBuffers(window.get());
   }
   return 0;

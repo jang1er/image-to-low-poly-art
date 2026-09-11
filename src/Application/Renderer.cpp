@@ -5,7 +5,6 @@
 #include <Utils/Timing.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include <iostream>
 #include <opencv2/core/types.hpp>
 #include <opencv2/imgproc.hpp>
 
@@ -107,7 +106,6 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
   if (stateChanged) {
     kMeansStep.process(filtered);  // process changed state
   }
-
   auto clusterResult = kMeansStep.getResult();
   cv::Mat clustered = clusterResult.clusteredImage;
   auto clusterTime = Timing::getElapsedMilliseconds(clusterStart);
@@ -116,25 +114,30 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
   clusteredTexture = Texture(Image(clustered));
 
   // Contour extraction and Ramer–Douglas–Peucker algorithm
+  auto contourStart = std::chrono::high_resolution_clock::now();
   stateChanged |= contourStep.stateChanged();
   if (stateChanged) {
-    std::cout << "Processing contours..." << std::endl;
     contourStep.process(
         clustered, clusterResult.labelMap,
         state->kMeansSettings.kMeansClusters);  // process changed state
   }
   auto contourResult = contourStep.getResult();
+  auto contourTime = Timing::getElapsedMilliseconds(contourStart);
+  spdlog::info("Contour time: {} ms", contourTime);
 
   // delauny
+  auto triangulationStart = std::chrono::high_resolution_clock::now();
   stateChanged |= triangulationStep.stateChanged();
   if (stateChanged) {
     triangulationStep.process(contourResult, image.getWidth(),
                               image.getHeight());  // process changed state
   }
   auto triangulationResult = triangulationStep.getResult();
-  std::cout << clusterResult.centroids << std::endl;
+  auto triangulationTime = Timing::getElapsedMilliseconds(triangulationStart);
+  spdlog::info("Triangulation time: {} ms", triangulationTime);
 
   // generate interpolated textures and render to texture
+  auto textureConversionStart = std::chrono::high_resolution_clock::now();
   stateChanged |= textureConversionStep.stateChanged();
   if (stateChanged) {
     textureConversionStep.process(
@@ -143,20 +146,23 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
         image.getHeight());  // process changed state
   }
   lowpolyTexture = textureConversionStep.getResult();
+  auto textureConversionTime =
+      Timing::getElapsedMilliseconds(textureConversionStart);
+  spdlog::info("Texture conversion time: {} ms", textureConversionTime);
 
   // select texture for display
 
+  auto renderStart = std::chrono::high_resolution_clock::now();
   shader.use();
   glUniformMatrix4fv(glGetUniformLocation(shader.ID, "projection"), 1, GL_FALSE,
                      glm::value_ptr(projection));
   glUniformMatrix4fv(glGetUniformLocation(shader.ID, "view"), 1, GL_FALSE,
                      glm::value_ptr(camera.getViewMatrix()));
-
-  // texture.bind();
-  // filtereTexture.bind();
   bindSelectedTexture();
   glBindVertexArray(VAO);
   glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+  auto renderTime = Timing::getElapsedMilliseconds(renderStart);
+  spdlog::info("Render time: {} ms", renderTime);
 }
 
 void Renderer::bindSelectedTexture() {

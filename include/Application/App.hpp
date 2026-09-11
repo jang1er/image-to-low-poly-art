@@ -1,5 +1,6 @@
 #pragma once
 
+#include <UI/AppUI.hpp>
 #include <memory>
 
 #include "AppState.hpp"
@@ -11,6 +12,7 @@
 class App {
  public:
   explicit App(const WindowConfig& config = {});
+  ~App();
 
   // Enters the render loop. Returns the exit code for main().
   int run();
@@ -26,6 +28,7 @@ class App {
 
   Window window;
   InputManager inputManager;
+  AppUI appUI;
   std::shared_ptr<AppState> state;
 
   // Constructed after OpenGL context is ready
