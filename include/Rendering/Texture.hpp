@@ -3,12 +3,13 @@
 #include <glad/gl.h>
 
 #include <Image/Image.hpp>
+#include <memory>
 #include <string>
 
 class Texture {
  public:
-  Texture() : textureID(0) {}
-  Texture(unsigned int textureID) : textureID(textureID) {}
+        Texture() = default;
+        explicit Texture(unsigned int textureID);
   Texture(const Image& image, const unsigned int textureWrap = GL_REPEAT,
           const unsigned int minFilter = GL_LINEAR_MIPMAP_LINEAR,
           const unsigned int magFilter = GL_LINEAR);
@@ -19,8 +20,12 @@ class Texture {
 
   void bind() const;
   void unbind() const;
-  unsigned int getID() const { return textureID; }
+        unsigned int getID() const { return textureID ? *textureID : 0; }
 
  private:
-  unsigned int textureID;
+        struct TextureDeleter {
+                void operator()(unsigned int* textureID) const;
+        };
+
+        std::shared_ptr<unsigned int> textureID;
 };

@@ -4,10 +4,22 @@
 
 #include "Conversion.hpp"
 
+void Texture::TextureDeleter::operator()(unsigned int* textureID) const {
+  if (textureID != nullptr && *textureID != 0) {
+    glDeleteTextures(1, textureID);
+  }
+  delete textureID;
+}
+
+Texture::Texture(unsigned int textureID)
+    : textureID(new unsigned int(textureID), TextureDeleter{}) {}
+
 Texture::Texture(const Image& image, const unsigned int textureWrap,
                  const unsigned int minFilter, const unsigned int magFilter) {
-  glGenTextures(1, &textureID);
-  glBindTexture(GL_TEXTURE_2D, textureID);
+  textureID = std::shared_ptr<unsigned int>(new unsigned int(0),
+                                            TextureDeleter{});
+  glGenTextures(1, textureID.get());
+  glBindTexture(GL_TEXTURE_2D, *textureID);
 
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, textureWrap);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, textureWrap);
@@ -34,5 +46,5 @@ Texture::Texture(const Image& image, const unsigned int textureWrap,
   }
 }
 
-void Texture::bind() const { glBindTexture(GL_TEXTURE_2D, textureID); }
+void Texture::bind() const { glBindTexture(GL_TEXTURE_2D, getID()); }
 void Texture::unbind() const { glBindTexture(GL_TEXTURE_2D, 0); }
