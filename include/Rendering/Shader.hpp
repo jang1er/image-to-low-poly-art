@@ -11,6 +11,12 @@ class Shader {
   unsigned int ID;
 
   Shader(const char *vertexPath, const char *fragmentPath);
+  ~Shader();
+
+  Shader(const Shader&) = delete;
+  Shader& operator=(const Shader&) = delete;
+  Shader(Shader&&) = delete;
+  Shader& operator=(Shader&&) = delete;
 
   void use();
 

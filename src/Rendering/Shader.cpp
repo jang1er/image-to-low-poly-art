@@ -42,6 +42,12 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath) {
   ID = createShader(vertex, fragment);
 }
 
+Shader::~Shader() {
+  if (ID != 0) {
+    glDeleteProgram(ID);
+  }
+}
+
 unsigned int Shader::compileShader(unsigned int type,
                                    const std::string& source) {
   unsigned int id = glCreateShader(type);
