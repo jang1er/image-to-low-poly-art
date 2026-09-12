@@ -27,6 +27,8 @@ class Renderer {
  private:
   void setupQuad(float aspectRatio);
   void bindSelectedTexture();
+  void processPipeline(const Camera& camera, int viewportWidth,
+                       int viewportHeight);
 
   std::shared_ptr<const AppState> state;
   std::function<void(int&, int&)> windowSizeCallback;

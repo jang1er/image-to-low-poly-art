@@ -42,6 +42,8 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
 
   const unsigned int numVertices = vboData.size() / 5;
   // build vao and vbo
+  unsigned int vao = 0;
+  unsigned int vbo = 0;
   glGenVertexArrays(1, &vao);
   glBindVertexArray(vao);
   glGenBuffers(1, &vbo);
@@ -74,6 +76,11 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
 
   if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
     spdlog::error("Framebuffer is not complete");
+    glDeleteTextures(1, &framebufferTexture);
+    glDeleteFramebuffers(1, &framebuffer);
+    glDeleteBuffers(1, &vbo);
+    glDeleteVertexArrays(1, &vao);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
     return;
   }
 
@@ -90,6 +97,7 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   // delete buffers
   glDeleteBuffers(1, &vbo);
   glDeleteVertexArrays(1, &vao);
+  glDeleteFramebuffers(1, &framebuffer);
 
   // unbind custom framebuffer and restore viewport
   glBindFramebuffer(GL_FRAMEBUFFER, 0);

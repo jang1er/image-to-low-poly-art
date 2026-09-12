@@ -11,6 +11,8 @@
 class TextureConversionStep : public IProcessingStep<Texture> {
  public:
   TextureConversionStep() = delete;
+  TextureConversionStep(const TextureConversionStep&) = delete;
+  TextureConversionStep& operator=(const TextureConversionStep&) = delete;
   TextureConversionStep(
       std::shared_ptr<const AppState> state,
       const std::function<void(int&, int&)>& windowSizeCallback)
@@ -34,6 +36,4 @@ class TextureConversionStep : public IProcessingStep<Texture> {
   Shader shader;
 
   Texture texture;
-  unsigned int vao;
-  unsigned int vbo;
 };

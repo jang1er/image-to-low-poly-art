@@ -74,8 +74,6 @@ void Renderer::setupQuad(float aspectRatio) {
 
 void Renderer::draw(const Camera& camera, int viewportWidth,
                     int viewportHeight) {
-  bool stateChanged = false;
-
   glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -87,6 +85,27 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
   // set opencv seed
   cv::setRNGSeed(this->state->openCvSeed);
 
+  // process pipeline
+  processPipeline(camera, viewportWidth, viewportHeight);
+
+  auto renderStart = std::chrono::high_resolution_clock::now();
+  shader.use();
+  glUniformMatrix4fv(glGetUniformLocation(shader.ID, "projection"), 1, GL_FALSE,
+                     glm::value_ptr(projection));
+  glUniformMatrix4fv(glGetUniformLocation(shader.ID, "view"), 1, GL_FALSE,
+                     glm::value_ptr(camera.getViewMatrix()));
+  bindSelectedTexture();
+  glBindVertexArray(VAO);
+  glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+  auto renderTime = Timing::getElapsedMilliseconds(renderStart);
+  spdlog::info("Render time: {} ms", renderTime);
+}
+
+void Renderer::processPipeline(const Camera& camera, int viewportWidth,
+                               int viewportHeight) {
+  bool stateChanged = false;
+  if (this->state->textureStep == TextureStep::Original)
+    return;  // if original texture is selected, skip pipeline
   // bilateral filter
   auto im = this->image.getMat();
   auto filterStart = std::chrono::high_resolution_clock::now();
@@ -97,10 +116,10 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
   cv::Mat filtered = bilateralFilter.getResult();
   auto filterTime = Timing::getElapsedMilliseconds(filterStart);
   spdlog::info("Filter time: {} ms", filterTime);
-  filteredTexture = Texture(Image(filtered));
+  if (stateChanged) filteredTexture = Texture(Image(filtered));
 
   // k-means clustering
-  // Reshape to a flat list of pixels: (rows*cols, channels) with CV_32F
+  if (this->state->textureStep == TextureStep::Filtered) return;
   auto clusterStart = std::chrono::high_resolution_clock::now();
   stateChanged |= kMeansStep.stateChanged();
   if (stateChanged) {
@@ -111,9 +130,10 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
   auto clusterTime = Timing::getElapsedMilliseconds(clusterStart);
   spdlog::info("Cluster time: {} ms", clusterTime);
 
-  clusteredTexture = Texture(Image(clustered));
+  if (stateChanged) clusteredTexture = Texture(Image(clustered));
 
   // Contour extraction and Ramer–Douglas–Peucker algorithm
+  if (this->state->textureStep == TextureStep::Clustered) return;
   auto contourStart = std::chrono::high_resolution_clock::now();
   stateChanged |= contourStep.stateChanged();
   if (stateChanged) {
@@ -145,24 +165,10 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
         clusterResult.labelMap, clusterResult.centroids, image.getWidth(),
         image.getHeight());  // process changed state
   }
-  lowpolyTexture = textureConversionStep.getResult();
+  if (stateChanged) lowpolyTexture = textureConversionStep.getResult();
   auto textureConversionTime =
       Timing::getElapsedMilliseconds(textureConversionStart);
   spdlog::info("Texture conversion time: {} ms", textureConversionTime);
-
-  // select texture for display
-
-  auto renderStart = std::chrono::high_resolution_clock::now();
-  shader.use();
-  glUniformMatrix4fv(glGetUniformLocation(shader.ID, "projection"), 1, GL_FALSE,
-                     glm::value_ptr(projection));
-  glUniformMatrix4fv(glGetUniformLocation(shader.ID, "view"), 1, GL_FALSE,
-                     glm::value_ptr(camera.getViewMatrix()));
-  bindSelectedTexture();
-  glBindVertexArray(VAO);
-  glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-  auto renderTime = Timing::getElapsedMilliseconds(renderStart);
-  spdlog::info("Render time: {} ms", renderTime);
 }
 
 void Renderer::bindSelectedTexture() {

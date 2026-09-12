@@ -27,12 +27,16 @@ void UI::Layout::renderSideBar(AppState& state, const LayoutContext& layout) {
       UI::Editors::renderImageFiltering(state);
     }
     if (ImGui::CollapsingHeader("KMeans Clustering")) {
+      UI::Editors::renderKMeansClustering(state);
     }
     if (ImGui::CollapsingHeader("Contour Extraction")) {
+      UI::Editors::renderContourExtraction(state);
     }
     if (ImGui::CollapsingHeader("Triangulation")) {
+      UI::Editors::renderTriangulation(state);
     }
     if (ImGui::CollapsingHeader("Texture Rendering")) {
+      UI::Editors::renderTextureRendering(state);
     }
   }
 

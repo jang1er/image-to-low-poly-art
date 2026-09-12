@@ -20,5 +20,25 @@ void UI::Editors::renderImageFiltering(AppState& state) {
   int kernelSize = static_cast<int>(settings.preFilterKernelSize);
   ImGui::InputInt("Kernel Size", &kernelSize);
   settings.preFilterKernelSize =
-      static_cast<unsigned int>(std::min(0, kernelSize));
+      static_cast<unsigned int>(std::max(1, kernelSize));
 }
+
+void UI::Editors::renderKMeansClustering(AppState& state) {
+  auto& settings = state.kMeansSettings;
+  ImGui::InputInt("Number of Clusters", &settings.kMeansClusters);
+  ImGui::InputInt("Max Iterations", &settings.kMeansMaxIterations);
+  ImGui::InputFloat("Error Threshold", &settings.kMeansErrorThreshold);
+}
+
+void UI::Editors::renderContourExtraction(AppState& state) {
+  auto& settings = state.contourSettings;
+  ImGui::InputFloat("Epsilon", &settings.epsilon);
+  int minContourSize = static_cast<int>(settings.minContourSize);
+  ImGui::InputInt("Min Contour Size", &minContourSize);
+  settings.minContourSize =
+      static_cast<unsigned int>(std::max(1, minContourSize));
+}
+
+void UI::Editors::renderTriangulation(AppState& state) {}
+
+void UI::Editors::renderTextureRendering(AppState& state) {}
