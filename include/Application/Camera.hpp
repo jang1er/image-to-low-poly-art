@@ -20,6 +20,8 @@ class Camera {
   // regardless of GLFW_REPEAT firing rate.
   void update(const InputManager& input);
 
+  void resetCamera();
+
   glm::mat4 getViewMatrix() const;
 
   void setCameraSpeed(float speed) { cameraSpeed = speed; }
