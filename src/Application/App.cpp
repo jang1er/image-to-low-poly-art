@@ -35,22 +35,6 @@ App::App(const WindowConfig& config) : window(config) {
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
       glfwSetWindowShouldClose(window.get(), GLFW_TRUE);
     }
-
-    if (key == GLFW_KEY_1 && action == GLFW_PRESS) {
-      state->textureStep = TextureStep::Original;
-    }
-
-    if (key == GLFW_KEY_2 && action == GLFW_PRESS) {
-      state->textureStep = TextureStep::Filtered;
-    }
-
-    if (key == GLFW_KEY_3 && action == GLFW_PRESS) {
-      state->textureStep = TextureStep::Clustered;
-    }
-
-    if (key == GLFW_KEY_4 && action == GLFW_PRESS) {
-      state->textureStep = TextureStep::LowPoly;
-    }
   });
 
   IMGUI_CHECKVERSION();
