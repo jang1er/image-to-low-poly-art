@@ -43,6 +43,18 @@ struct ContourSettings {
   bool operator==(const ContourSettings&) const = default;
 };
 
+struct LayoutState {
+  struct Defaults {
+    static constexpr float sidebarWidth = 0.25f;
+    static constexpr float minSidebarWidth = 0.1f;
+    static constexpr float maxSidebarWidth = 0.5f;
+  };
+
+  float sidebarWidth = Defaults::sidebarWidth;
+  float minSidebarWidth = Defaults::minSidebarWidth;
+  float maxSidebarWidth = Defaults::maxSidebarWidth;
+};
+
 // Plain data. Shared via shared_ptr<AppState> (mutable) or
 // shared_ptr<const AppState> (read-only, e.g. pipeline).
 struct AppState {
@@ -54,4 +66,5 @@ struct AppState {
   BilateralFilterSettings bilateralFilterSettings;
   KMeansSettings kMeansSettings;
   ContourSettings contourSettings;
+  LayoutState layoutState;
 };
