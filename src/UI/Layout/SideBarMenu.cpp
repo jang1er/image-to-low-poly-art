@@ -19,23 +19,29 @@ void UI::Layout::renderSideBar(AppState& state, const LayoutContext& layout) {
       ImGuiWindowFlags_NoTitleBar;
 
   if (ImGui::Begin("Controls", nullptr, flags)) {
-    if (ImGui::CollapsingHeader("Image Input")) {
+    if (ImGui::CollapsingHeader("Image Input",
+                                ImGuiTreeNodeFlags_DefaultOpen)) {
       UI::Editors::renderImageInput(state);
     }
 
-    if (ImGui::CollapsingHeader("Image Filtering")) {
+    if (ImGui::CollapsingHeader("Image Filtering",
+                                ImGuiTreeNodeFlags_DefaultOpen)) {
       UI::Editors::renderImageFiltering(state);
     }
-    if (ImGui::CollapsingHeader("KMeans Clustering")) {
+    if (ImGui::CollapsingHeader("KMeans Clustering",
+                                ImGuiTreeNodeFlags_DefaultOpen)) {
       UI::Editors::renderKMeansClustering(state);
     }
-    if (ImGui::CollapsingHeader("Contour Extraction")) {
+    if (ImGui::CollapsingHeader("Contour Extraction",
+                                ImGuiTreeNodeFlags_DefaultOpen)) {
       UI::Editors::renderContourExtraction(state);
     }
-    if (ImGui::CollapsingHeader("Triangulation")) {
+    if (ImGui::CollapsingHeader("Triangulation",
+                                ImGuiTreeNodeFlags_DefaultOpen)) {
       UI::Editors::renderTriangulation(state);
     }
-    if (ImGui::CollapsingHeader("Texture Rendering")) {
+    if (ImGui::CollapsingHeader("Texture Rendering",
+                                ImGuiTreeNodeFlags_DefaultOpen)) {
       UI::Editors::renderTextureRendering(state);
     }
   }

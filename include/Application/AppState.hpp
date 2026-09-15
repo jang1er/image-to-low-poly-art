@@ -1,6 +1,15 @@
 #pragma once
 #include <string>
 
+struct ImageInputState {
+  struct Defaults {
+    static constexpr std::string_view imagePath =
+        "assets/images/bear_cub_cropped.jpg";
+  };
+  std::string imagePath{Defaults::imagePath};
+  bool operator==(const ImageInputState&) const = default;
+};
+
 enum TextureStep { Original, Filtered, Clustered, LowPoly };
 
 struct BilateralFilterSettings {
@@ -58,7 +67,7 @@ struct LayoutState {
 // Plain data. Shared via shared_ptr<AppState> (mutable) or
 // shared_ptr<const AppState> (read-only, e.g. pipeline).
 struct AppState {
-  std::string imagePath = "assets/images/bear_cub_cropped.jpg";
+  ImageInputState imageInputState;
   TextureStep textureStep = TextureStep::Original;
   // opencv settings
   int openCvSeed = 12345;

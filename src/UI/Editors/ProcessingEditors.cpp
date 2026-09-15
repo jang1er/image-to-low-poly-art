@@ -9,7 +9,7 @@
 
 void UI::Editors::renderImageInput(AppState& state) {
   ImGui::Text("Image Path");
-  ImGui::InputText("path", &state.imagePath);
+  ImGui::InputText("path", &state.imageInputState.imagePath);
 }
 
 void UI::Editors::renderImageFiltering(AppState& state) {

@@ -15,19 +15,12 @@ Renderer::Renderer(std::shared_ptr<const AppState> state,
     : state(std::move(state)),
       windowSizeCallback(std::move(windowSizeCallback)),
       shader("assets/shaders/basic.vert", "assets/shaders/basic.frag"),
+      imageInputStep(this->state),
       bilateralFilter(this->state),
       kMeansStep(this->state),
       contourStep(this->state),
       triangulationStep(this->state),
-      textureConversionStep(this->state, this->windowSizeCallback) {
-  image = Image(this->state->imagePath);
-  spdlog::info("Image loaded. Width: {}, Height: {}", image.getWidth(),
-               image.getHeight());
-  const float aspectRatio = static_cast<float>(image.getWidth()) /
-                            static_cast<float>(image.getHeight());
-  texture = Texture(image);
-  setupQuad(aspectRatio);
-}
+      textureConversionStep(this->state, this->windowSizeCallback) {}
 
 Renderer::~Renderer() {
   glDeleteVertexArrays(1, &VAO);
@@ -50,6 +43,19 @@ void Renderer::setupQuad(float aspectRatio) {
       0, 1, 3,  // top right, bottom right, top left
       1, 2, 3,  // bottom right, bottom left, top left
   };
+  // delete existing buffers (if we need to regenerate)
+  if (VAO != 0) {
+    glDeleteVertexArrays(1, &VAO);
+    VAO = 0;
+  }
+  if (VBO != 0) {
+    glDeleteBuffers(1, &VBO);
+    VBO = 0;
+  }
+  if (EBO != 0) {
+    glDeleteBuffers(1, &EBO);
+    EBO = 0;
+  }
 
   glGenVertexArrays(1, &VAO);
   glBindVertexArray(VAO);
@@ -104,6 +110,21 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
 void Renderer::processPipeline(const Camera& camera, int viewportWidth,
                                int viewportHeight) {
   bool stateChanged = false;
+
+  stateChanged |= imageInputStep.stateChanged();
+  if (stateChanged) {
+    imageInputStep.process();
+    image = imageInputStep.getResult();
+    spdlog::info("Image loaded. Width: {}, Height: {}", image.getWidth(),
+                 image.getHeight());
+    if (image.getMat().empty())
+      return;  // image does not exist so we quit this pipeline call
+    const float aspectRatio = static_cast<float>(image.getWidth()) /
+                              static_cast<float>(image.getHeight());
+    texture = Texture(image);
+    setupQuad(aspectRatio);
+  }
+
   if (this->state->textureStep == TextureStep::Original)
     return;  // if original texture is selected, skip pipeline
   // bilateral filter

@@ -4,4 +4,5 @@ target_sources(myProject PRIVATE
   Contour.cpp
   Triangulation.cpp
   TextureConversion.cpp
+  ImageInput.cpp
 )

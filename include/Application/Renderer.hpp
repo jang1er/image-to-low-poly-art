@@ -9,6 +9,7 @@
 #include "BilateralFilter.hpp"
 #include "Camera.hpp"
 #include "Contour.hpp"
+#include "ImageInput.hpp"
 #include "KMeans.hpp"
 #include "TextureConversion.hpp"
 #include "Triangulation.hpp"
@@ -45,6 +46,7 @@ class Renderer {
   unsigned int VBO = 0;
   unsigned int EBO = 0;
 
+  ImageInputStep imageInputStep;
   BilateralFilterStep bilateralFilter;
   KMeansStep kMeansStep;
   ContourStep contourStep;
