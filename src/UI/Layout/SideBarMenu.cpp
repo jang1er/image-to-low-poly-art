@@ -1,10 +1,15 @@
 #include <UI/Layout/SideBarMenu.hpp>
+#include <functional>
 
 #include "AppState.hpp"
 #include "UI/Editors/ProcessingEditors.hpp"
 #include "imgui.h"
+#include "misc/cpp/imgui_stdlib.h"
+#include "spdlog/spdlog.h"
 
-void UI::Layout::renderSideBar(AppState& state, const LayoutContext& layout) {
+void UI::Layout::renderSideBar(
+    AppState& state, const LayoutContext& layout,
+    const std::function<void(const std::string&)>& saveImage) {
   ImGui::SetNextWindowPos(
       ImVec2(layout.workPosX + layout.workWidth - layout.sidebarWidth,
              layout.workPosY),
@@ -43,6 +48,14 @@ void UI::Layout::renderSideBar(AppState& state, const LayoutContext& layout) {
     if (ImGui::CollapsingHeader("Texture Rendering",
                                 ImGuiTreeNodeFlags_DefaultOpen)) {
       UI::Editors::renderTextureRendering(state);
+    }
+    if (ImGui::CollapsingHeader("Image Output",
+                                ImGuiTreeNodeFlags_DefaultOpen)) {
+      ImGui::InputText("Output Path", &state.outputPath);
+      if (ImGui::Button("Save") && !state.outputPath.empty()) {
+        spdlog::info("Saving image: {}", state.outputPath);
+        saveImage(state.outputPath);
+      }
     }
   }
 

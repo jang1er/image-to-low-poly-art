@@ -211,3 +211,12 @@ void Renderer::bindSelectedTexture() {
       break;
   }
 }
+
+void Renderer::saveImage(const std::string& path) const {
+  if (lowpolyTexture.getID() == 0) {
+    spdlog::error("Cannot save image: lowpoly texture is empty");
+    return;
+  }
+  const auto& lowPolyImage = Image::fromTexture(lowpolyTexture);
+  lowPolyImage.save(path);
+}

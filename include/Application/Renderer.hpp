@@ -24,6 +24,7 @@ class Renderer {
   Renderer& operator=(const Renderer&) = delete;
 
   void draw(const Camera& camera, int viewportWidth, int viewportHeight);
+  void saveImage(const std::string& path) const;
 
  private:
   void setupQuad(float aspectRatio);

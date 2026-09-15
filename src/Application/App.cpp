@@ -69,7 +69,8 @@ int App::run() {
     auto start = std::chrono::high_resolution_clock::now();
     renderer->draw(*camera, window.getWidth(), window.getHeight());
 
-    this->appUI.render(*state);
+    this->appUI.render(
+        *state, [this](const std::string& path) { renderer->saveImage(path); });
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

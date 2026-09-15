@@ -3,6 +3,8 @@
 #include <opencv2/core.hpp>
 #include <string>
 
+class Texture;  // Forward declaration
+
 class Image {
  public:
   Image() = default;
@@ -23,6 +25,11 @@ class Image {
   // Direct access to the underlying Mat (e.g. for OpenCV-based processing)
   const cv::Mat& getMat() const { return mat; }
   const std::string& getImagePath() const { return imagePath; }
+
+  static Image fromTexture(const Texture& texture, int channels = 4,
+                           bool flipVertically = true);
+
+  bool save(const std::string& path) const;
 
  private:
   cv::Mat mat;

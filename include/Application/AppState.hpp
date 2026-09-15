@@ -76,4 +76,6 @@ struct AppState {
   KMeansSettings kMeansSettings;
   ContourSettings contourSettings;
   LayoutState layoutState;
+
+  std::string outputPath = "";
 };

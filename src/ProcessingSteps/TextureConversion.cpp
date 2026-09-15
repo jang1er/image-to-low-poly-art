@@ -85,14 +85,16 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   }
 
   // bind framebuffer and draw
+  const int textureWidth = imageWidth * 4;
+  const int textureHeight = imageHeight * 4;
   glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
-  glViewport(0, 0, imageWidth * 4, imageHeight * 4);
+  glViewport(0, 0, textureWidth, textureHeight);
   glClear(GL_COLOR_BUFFER_BIT);
   shader.use();
   glDrawArrays(GL_TRIANGLES, 0, numVertices);
 
   // create texture from framebuffer
-  texture = Texture(framebufferTexture);
+  texture = Texture(framebufferTexture, textureWidth, textureHeight);
 
   // delete buffers
   glDeleteBuffers(1, &vbo);

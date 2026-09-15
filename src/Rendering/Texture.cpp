@@ -11,13 +11,15 @@ void Texture::TextureDeleter::operator()(unsigned int* textureID) const {
   delete textureID;
 }
 
-Texture::Texture(unsigned int textureID)
-    : textureID(new unsigned int(textureID), TextureDeleter{}) {}
+Texture::Texture(unsigned int textureID, int width, int height)
+    : textureID(new unsigned int(textureID), TextureDeleter{}),
+      width(width),
+      height(height) {}
 
 Texture::Texture(const Image& image, const unsigned int textureWrap,
                  const unsigned int minFilter, const unsigned int magFilter) {
-  textureID = std::shared_ptr<unsigned int>(new unsigned int(0),
-                                            TextureDeleter{});
+  textureID =
+      std::shared_ptr<unsigned int>(new unsigned int(0), TextureDeleter{});
   glGenTextures(1, textureID.get());
   glBindTexture(GL_TEXTURE_2D, *textureID);
 
@@ -44,6 +46,8 @@ Texture::Texture(const Image& image, const unsigned int textureWrap,
   if (usesMipmaps) {
     glGenerateMipmap(GL_TEXTURE_2D);
   }
+  width = image.getWidth();
+  height = image.getHeight();
 }
 
 void Texture::bind() const { glBindTexture(GL_TEXTURE_2D, getID()); }
