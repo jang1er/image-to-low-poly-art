@@ -94,6 +94,24 @@ target_include_directories(imgui PUBLIC
 target_compile_definitions(imgui PUBLIC IMGUI_IMPL_OPENGL_LOADER_GLAD2)
 target_link_libraries(imgui PUBLIC glfw glad)
 
+FetchContent_Declare(
+  imgui_fd
+  GIT_REPOSITORY https://github.com/Julianiolo/ImGuiFD.git
+  GIT_TAG main
+)
+FetchContent_Populate(imgui_fd)
+
+add_library(imgui_fd STATIC
+  ${imgui_fd_SOURCE_DIR}/ImGuiFD.cpp
+  ${imgui_fd_SOURCE_DIR}/ImGuiFDNative.cpp
+)
+
+target_include_directories(imgui_fd PUBLIC
+  ${imgui_fd_SOURCE_DIR}
+)
+
+target_link_libraries(imgui_fd PUBLIC imgui)
+
 add_subdirectory(vendor/stb)
 
 find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)

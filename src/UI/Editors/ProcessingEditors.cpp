@@ -4,12 +4,28 @@
 #include <algorithm>
 
 #include "AppState.hpp"
+#include "ImGuiFD.h"
 #include "imgui.h"
 #include "misc/cpp/imgui_stdlib.h"
 
 void UI::Editors::renderImageInput(AppState& state) {
   ImGui::Text("Image Path");
   ImGui::InputText("path", &state.imageInputState.imagePath);
+
+  if (ImGui::Button("Choose Dir")) {
+    ImGuiFD::OpenDialog("Choose Dir", ImGuiFDMode_LoadFile, ".");
+  }
+
+  if (ImGuiFD::BeginDialog("Choose Dir")) {
+    if (ImGuiFD::ActionDone()) {
+      if (ImGuiFD::SelectionMade()) {
+        state.imageInputState.imagePath = ImGuiFD::GetSelectionPathString(0);
+      }
+      ImGuiFD::CloseCurrentDialog();
+    }
+
+    ImGuiFD::EndDialog();
+  }
 }
 
 void UI::Editors::renderImageFiltering(AppState& state) {

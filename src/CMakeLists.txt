@@ -23,6 +23,7 @@ target_link_libraries(myProject PRIVATE
   delaunator
   spdlog::spdlog
   imgui
+  imgui_fd
   ${OpenCV_LIBS}
   OpenGL::GL
   glm::glm
