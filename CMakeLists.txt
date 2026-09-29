@@ -10,6 +10,27 @@ include(FetchContent)
 
 find_package(OpenGL REQUIRED)
 
+set(BUILD_LIST "core;imgproc;imgcodecs" CACHE STRING "OpenCV modules to build"
+    FORCE)
+set(BUILD_opencv_apps OFF CACHE BOOL "" FORCE)
+set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(BUILD_PERF_TESTS OFF CACHE BOOL "" FORCE)
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(BUILD_opencv_python3 OFF CACHE BOOL "" FORCE)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  set(OPENCV_EXTRA_CXX_FLAGS "-Wno-deprecated-enum-enum-conversion"
+      CACHE STRING "Additional warning flags for OpenCV" FORCE)
+endif()
+
+FetchContent_Declare(
+  opencv
+  GIT_REPOSITORY https://github.com/opencv/opencv.git
+  GIT_TAG 4.6.0
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(opencv)
+
 FetchContent_Declare(
     glfw
     GIT_REPOSITORY https://github.com/glfw/glfw.git
@@ -113,7 +134,5 @@ target_include_directories(imgui_fd PUBLIC
 target_link_libraries(imgui_fd PUBLIC imgui)
 
 add_subdirectory(vendor/stb)
-
-find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
 
 add_subdirectory(src)

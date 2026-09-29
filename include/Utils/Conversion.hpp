@@ -1,8 +1,8 @@
 #pragma once
 #include <glad/gl.h>
 
-#include <opencv4/opencv2/core/matx.hpp>
-#include <opencv4/opencv2/core/types.hpp>
+#include <opencv2/core/matx.hpp>
+#include <opencv2/core/types.hpp>
 
 #include "glm/ext/vector_float2.hpp"
 #include "glm/ext/vector_float3.hpp"

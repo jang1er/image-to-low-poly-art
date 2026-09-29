@@ -17,6 +17,11 @@ myProject PRIVATE
   ${PROJECT_SOURCE_DIR}/include/Rendering
   ${PROJECT_SOURCE_DIR}/include/Application
   ${PROJECT_SOURCE_DIR}/include/UI
+  ${opencv_SOURCE_DIR}/modules/core/include
+  ${opencv_SOURCE_DIR}/modules/imgproc/include
+  ${opencv_SOURCE_DIR}/modules/imgcodecs/include
+  ${opencv_BINARY_DIR}
+  ${PROJECT_BINARY_DIR}
 )
 
 target_link_libraries(myProject PRIVATE
@@ -24,7 +29,9 @@ target_link_libraries(myProject PRIVATE
   spdlog::spdlog
   imgui
   imgui_fd
-  ${OpenCV_LIBS}
+  opencv_core
+  opencv_imgproc
+  opencv_imgcodecs
   OpenGL::GL
   glm::glm
   glfw
