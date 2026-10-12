@@ -18,9 +18,9 @@ set(BUILD_PERF_TESTS OFF CACHE BOOL "" FORCE)
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_opencv_python3 OFF CACHE BOOL "" FORCE)
 
+set(_project_cxx_flags "${CMAKE_CXX_FLAGS}")
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  set(OPENCV_EXTRA_CXX_FLAGS "-Wno-deprecated-enum-enum-conversion"
-      CACHE STRING "Additional warning flags for OpenCV" FORCE)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-deprecated-enum-enum-conversion")
 endif()
 
 FetchContent_Declare(
@@ -30,6 +30,9 @@ FetchContent_Declare(
   GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(opencv)
+
+set(CMAKE_CXX_FLAGS "${_project_cxx_flags}")
+unset(_project_cxx_flags)
 
 FetchContent_Declare(
     glfw
