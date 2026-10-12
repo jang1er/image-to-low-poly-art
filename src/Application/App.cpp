@@ -45,8 +45,8 @@ App::App(const WindowConfig& config) : window(config) {
   ImGui_ImplGlfw_InitForOpenGL(window.get(), true);
   ImGui_ImplOpenGL3_Init();
 
-  spdlog::info("App initialized ({}x{})", window.getWidth(),
-               window.getHeight());
+  // spdlog::info("App initialized ({}x{})", window.getWidth(),
+  //              window.getHeight());
 }
 
 App::~App() {
@@ -57,6 +57,7 @@ App::~App() {
 }
 
 int App::run() {
+  spdlog::info("App running");
   while (!glfwWindowShouldClose(window.get())) {
     glfwPollEvents();
 
@@ -77,7 +78,7 @@ int App::run() {
 
     auto end = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double> elapsed = end - start;
-    spdlog::info("Frame took {:.3f}ms", elapsed.count() * 1000);
+    // spdlog::info("Frame took {:.3f}ms", elapsed.count() * 1000);
     glfwSwapBuffers(window.get());
   }
   return 0;

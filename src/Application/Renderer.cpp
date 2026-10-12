@@ -7,7 +7,9 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <opencv2/core/types.hpp>
 #include <opencv2/imgproc.hpp>
+#include <opencv4/opencv2/core/mat.hpp>
 
+#include "ImageInput.hpp"
 #include "spdlog/spdlog.h"
 
 Renderer::Renderer(std::shared_ptr<const AppState> state,
@@ -104,29 +106,63 @@ void Renderer::draw(const Camera& camera, int viewportWidth,
   glBindVertexArray(VAO);
   glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
   auto renderTime = Timing::getElapsedMilliseconds(renderStart);
-  spdlog::info("Render time: {} ms", renderTime);
+  // spdlog::info("Render time: {} ms", renderTime);
 }
+
+enum class Step {
+  Image,
+  BilateralFilter,
+  KMeans,
+  Contour,
+  Triangulation,
+  TextureConversion
+};
 
 void Renderer::processPipeline(const Camera& camera, int viewportWidth,
                                int viewportHeight) {
+  auto markDirty = [&](Step step) {
+    switch (step) {
+      case Step::Image:
+        imageInputStep.markDirty();
+        [[fallthrough]];
+      case Step::BilateralFilter:
+        bilateralFilter.markDirty();
+        [[fallthrough]];
+      case Step::KMeans:
+        kMeansStep.markDirty();
+        [[fallthrough]];
+      case Step::Contour:
+        contourStep.markDirty();
+        [[fallthrough]];
+      case Step::Triangulation:
+        triangulationStep.markDirty();
+        [[fallthrough]];
+      case Step::TextureConversion:
+        textureConversionStep.markDirty();
+    }
+  };
   bool stateChanged = false;
 
   stateChanged |= imageInputStep.stateChanged();
   if (stateChanged) {
     imageInputStep.process();
     image = imageInputStep.getResult();
-    spdlog::info("Image loaded. Width: {}, Height: {}", image.getWidth(),
-                 image.getHeight());
+    // spdlog::info("Image loaded. Width: {}, Height: {}", image.getWidth(),
+    //             image.getHeight());
     if (image.getMat().empty())
-      return;  // image does not exist so we quit this pipeline call
+      return;  // image does not exist so we quit this pipeline
+               // call
     const float aspectRatio = static_cast<float>(image.getWidth()) /
                               static_cast<float>(image.getHeight());
     texture = Texture(image);
     setupQuad(aspectRatio);
   }
 
-  if (this->state->textureStep == TextureStep::Original)
+  if (this->state->textureStep == TextureStep::Original) {
+    // mark if we need to process the bilateral filter with the new image
+    if (stateChanged) markDirty(Step::BilateralFilter);
     return;  // if original texture is selected, skip pipeline
+  }
   // bilateral filter
   auto im = this->image.getMat();
   auto filterStart = std::chrono::high_resolution_clock::now();
@@ -136,11 +172,14 @@ void Renderer::processPipeline(const Camera& camera, int viewportWidth,
   }
   cv::Mat filtered = bilateralFilter.getResult();
   auto filterTime = Timing::getElapsedMilliseconds(filterStart);
-  spdlog::info("Filter time: {} ms", filterTime);
+  // spdlog::info("Filter time: {} ms", filterTime);
   if (stateChanged) filteredTexture = Texture(Image(filtered));
 
   // k-means clustering
-  if (this->state->textureStep == TextureStep::Filtered) return;
+  if (this->state->textureStep == TextureStep::Filtered) {
+    if (stateChanged) markDirty(Step::KMeans);
+    return;
+  }
   auto clusterStart = std::chrono::high_resolution_clock::now();
   stateChanged |= kMeansStep.stateChanged();
   if (stateChanged) {
@@ -149,12 +188,15 @@ void Renderer::processPipeline(const Camera& camera, int viewportWidth,
   auto clusterResult = kMeansStep.getResult();
   cv::Mat clustered = clusterResult.clusteredImage;
   auto clusterTime = Timing::getElapsedMilliseconds(clusterStart);
-  spdlog::info("Cluster time: {} ms", clusterTime);
+  // spdlog::info("Cluster time: {} ms", clusterTime);
 
   if (stateChanged) clusteredTexture = Texture(Image(clustered));
 
   // Contour extraction and Ramer–Douglas–Peucker algorithm
-  if (this->state->textureStep == TextureStep::Clustered) return;
+  if (this->state->textureStep == TextureStep::Clustered) {
+    if (stateChanged) markDirty(Step::Contour);
+    return;
+  }
   auto contourStart = std::chrono::high_resolution_clock::now();
   stateChanged |= contourStep.stateChanged();
   if (stateChanged) {
@@ -164,7 +206,7 @@ void Renderer::processPipeline(const Camera& camera, int viewportWidth,
   }
   auto contourResult = contourStep.getResult();
   auto contourTime = Timing::getElapsedMilliseconds(contourStart);
-  spdlog::info("Contour time: {} ms", contourTime);
+  // spdlog::info("Contour time: {} ms", contourTime);
 
   // delauny
   auto triangulationStart = std::chrono::high_resolution_clock::now();
@@ -175,7 +217,7 @@ void Renderer::processPipeline(const Camera& camera, int viewportWidth,
   }
   auto triangulationResult = triangulationStep.getResult();
   auto triangulationTime = Timing::getElapsedMilliseconds(triangulationStart);
-  spdlog::info("Triangulation time: {} ms", triangulationTime);
+  // spdlog::info("Triangulation time: {} ms", triangulationTime);
 
   // generate interpolated textures and render to texture
   auto textureConversionStart = std::chrono::high_resolution_clock::now();
@@ -189,7 +231,7 @@ void Renderer::processPipeline(const Camera& camera, int viewportWidth,
   if (stateChanged) lowpolyTexture = textureConversionStep.getResult();
   auto textureConversionTime =
       Timing::getElapsedMilliseconds(textureConversionStart);
-  spdlog::info("Texture conversion time: {} ms", textureConversionTime);
+  // spdlog::info("Texture conversion time: {} ms", textureConversionTime);
 }
 
 void Renderer::bindSelectedTexture() {

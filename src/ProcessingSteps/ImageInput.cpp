@@ -4,10 +4,12 @@ void ImageInputStep::process() {
   // todo check that file actually exists
   image = Image(state->imageInputState.imagePath);
   lastState = state->imageInputState;
+  isDirty = false;
 }
 
 bool ImageInputStep::stateChanged() {
-  return !lastState.has_value() || state->imageInputState != lastState.value();
+  return isDirty || !lastState.has_value() ||
+         state->imageInputState != lastState.value();
 }
 
 Image& ImageInputStep::getResult() { return image; }

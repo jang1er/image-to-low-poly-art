@@ -7,7 +7,8 @@
 KMeansStep::KMeansStep(std::shared_ptr<const AppState> state) : state(state) {}
 
 bool KMeansStep::stateChanged() {
-  return !lastSettings.has_value() || state->kMeansSettings != lastSettings;
+  return isDirty || !lastSettings.has_value() ||
+         state->kMeansSettings != lastSettings;
 }
 
 void KMeansStep::process(cv::Mat& image) {
@@ -37,6 +38,7 @@ void KMeansStep::process(cv::Mat& image) {
   cv::Mat labelImage = labels.reshape(1, imageRows);
   lastSettings = settings;
   result = {clusteredImage, labelImage, centroids};
+  isDirty = false;
 }
 
 KMeansReturn& KMeansStep::getResult() { return result; }

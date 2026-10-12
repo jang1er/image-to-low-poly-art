@@ -21,7 +21,7 @@ class TextureConversionStep : public IProcessingStep<Texture> {
         shader("assets/shaders/texture_gen.vert",
                "assets/shaders/texture_gen.frag") {}
 
-  bool stateChanged() override { return false; }
+  bool stateChanged() override { return isDirty; }
 
   void process(const std::vector<cv::Point>& vertices,
                const std::vector<std::size_t>& indices, const cv::Mat& labels,

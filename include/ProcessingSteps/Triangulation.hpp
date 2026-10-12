@@ -23,7 +23,7 @@ class TriangulationStep : public IProcessingStep<TriangulationResult> {
   TriangulationStep(std::shared_ptr<const AppState> state) : state(state) {}
 
   bool stateChanged() override {
-    return false;
+    return isDirty;
   }  // driven by upstream dirty flag
 
   // points:      contour vertices (may contain duplicates)

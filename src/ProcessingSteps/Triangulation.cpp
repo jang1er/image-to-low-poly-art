@@ -57,4 +57,5 @@ void TriangulationStep::process(const std::vector<cv::Point>& points,
   // d.triangles holds flat indices into coords (i.e. into result.vertices).
   // Every 3 consecutive indices form one triangle.
   result.triangles.assign(d.triangles.begin(), d.triangles.end());
+  isDirty = false;
 }

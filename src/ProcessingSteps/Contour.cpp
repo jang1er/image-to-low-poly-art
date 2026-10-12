@@ -7,7 +7,7 @@ ContourStep::ContourStep(const std::shared_ptr<const AppState> state)
     : state(state) {}
 
 bool ContourStep::stateChanged() {
-  return !lastSettings.has_value() ||
+  return isDirty || !lastSettings.has_value() ||
          state->contourSettings != lastSettings.value();
 }
 
@@ -46,4 +46,5 @@ void ContourStep::process(const cv::Mat& input, const cv::Mat& labelMap,
   std::cout << "Contour summary: sum=" << sum << " discarded=" << discarded
             << " simplified=" << simplified << std::endl;
   lastSettings = state->contourSettings;
+  isDirty = false;
 }

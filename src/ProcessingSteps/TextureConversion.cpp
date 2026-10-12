@@ -106,4 +106,5 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   int windowWidth, windowHeight;
   windowSizeCallback(windowWidth, windowHeight);
   glViewport(0, 0, windowWidth, windowHeight);
+  isDirty = false;
 }

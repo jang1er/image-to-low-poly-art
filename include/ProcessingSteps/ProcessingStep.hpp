@@ -8,4 +8,9 @@ class IProcessingStep {
   virtual bool stateChanged() = 0;
   // return the result of the step
   virtual T& getResult() = 0;
+  // mark step as dirty, can only be handled and cleared from within the step
+  void markDirty() { isDirty = true; }
+
+ protected:
+  bool isDirty = false;
 };
