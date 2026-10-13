@@ -7,7 +7,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <opencv2/core/types.hpp>
 #include <opencv2/imgproc.hpp>
-#include <opencv4/opencv2/core/mat.hpp>
+#include <opencv2/core/mat.hpp>
 
 #include "ImageInput.hpp"
 #include "spdlog/spdlog.h"
