@@ -17,10 +17,19 @@ set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(BUILD_PERF_TESTS OFF CACHE BOOL "" FORCE)
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_opencv_python3 OFF CACHE BOOL "" FORCE)
+set(CMAKE_SUPPRESS_DEVELOPER_WARNINGS ON CACHE BOOL "" FORCE)
+set(CMAKE_WARN_DEPRECATED OFF CACHE BOOL "" FORCE)
 
 set(_project_cxx_flags "${CMAKE_CXX_FLAGS}")
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-deprecated-enum-enum-conversion")
+set(_project_c_flags "${CMAKE_C_FLAGS}")
+
+# Suppress all warnings for OpenCV only
+if(MSVC)
+  string(APPEND CMAKE_C_FLAGS   " /w")
+  string(APPEND CMAKE_CXX_FLAGS " /w")
+else()
+  string(APPEND CMAKE_C_FLAGS   " -w")
+  string(APPEND CMAKE_CXX_FLAGS " -w")
 endif()
 
 FetchContent_Declare(
@@ -32,7 +41,9 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(opencv)
 
 set(CMAKE_CXX_FLAGS "${_project_cxx_flags}")
+set(CMAKE_C_FLAGS "${_project_c_flags}")
 unset(_project_cxx_flags)
+unset(_project_c_flags)
 
 FetchContent_Declare(
     glfw
@@ -137,5 +148,9 @@ target_include_directories(imgui_fd PUBLIC
 target_link_libraries(imgui_fd PUBLIC imgui)
 
 add_subdirectory(vendor/stb)
+
+# enable warnings again
+set(CMAKE_SUPPRESS_DEVELOPER_WARNINGS OFF CACHE BOOL "" FORCE)
+set(CMAKE_WARN_DEPRECATED ON CACHE BOOL "" FORCE)
 
 add_subdirectory(src)
