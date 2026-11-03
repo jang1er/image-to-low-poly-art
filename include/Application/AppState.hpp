@@ -5,8 +5,16 @@ struct ImageInputState {
   struct Defaults {
     static constexpr std::string_view imagePath =
         "assets/images/bear_cub_cropped.jpg";
+    static constexpr bool downsizeImage = false;
+    static constexpr bool preserveAspectRatio = true;
+    static constexpr int downsizeWidth = 1920;
+    static constexpr int downsizeHeight = 1080;
   };
   std::string imagePath{Defaults::imagePath};
+  bool downsizeImage{Defaults::downsizeImage};
+  bool preserveAspectRatio{Defaults::preserveAspectRatio};
+  int downsizeWith{Defaults::downsizeWidth};
+  int downsizeHeight{Defaults::downsizeHeight};
   bool operator==(const ImageInputState&) const = default;
 };
 

@@ -26,6 +26,14 @@ void UI::Editors::renderImageInput(AppState& state) {
 
     ImGuiFD::EndDialog();
   }
+  ImGui::Checkbox("Enable Image downsizing",
+                  &state.imageInputState.downsizeImage);
+  ImGui::Checkbox("Preserve Aspect Ratio",
+                  &state.imageInputState.preserveAspectRatio);
+
+  ImGui::Text("Image Downsize Dimensions");
+  ImGui::InputInt("Image Width", &state.imageInputState.downsizeWith);
+  ImGui::InputInt("Image Height", &state.imageInputState.downsizeHeight);
 }
 
 void UI::Editors::renderImageFiltering(AppState& state) {

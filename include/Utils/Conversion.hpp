@@ -48,4 +48,24 @@ inline glm::vec3 BGRtoFloatRGB(cv::Vec3b color) {
 }
 
 }  // namespace Rendering
+
+namespace Dimensions {
+inline cv::Size resize(cv::Size size, cv::Size targetSize,
+                       bool preserveAspectRatio = true) {
+  if (!preserveAspectRatio || size.width <= 0 || size.height <= 0) {
+    return targetSize;
+  }
+
+  const double scaleX = static_cast<double>(targetSize.width) / size.width;
+  const double scaleY = static_cast<double>(targetSize.height) / size.height;
+
+  // The axis with the biggest difference to the target is the one with the
+  // smaller scale, so using it keeps the result inside the target.
+  const double scale = std::min(scaleX, scaleY);
+
+  return {std::max(1, static_cast<int>(std::round(size.width * scale))),
+          std::max(1, static_cast<int>(std::round(size.height * scale)))};
+}
+}  // namespace Dimensions
+
 }  // namespace Conversion
