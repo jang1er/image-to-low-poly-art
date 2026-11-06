@@ -4,6 +4,8 @@
 
 #include "Conversion.hpp"
 #include "Geometric.hpp"
+#include "Shader.hpp"
+#include "Texture.hpp"
 #include "spdlog/spdlog.h"
 
 void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
@@ -13,6 +15,9 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
                                     const unsigned int imageWidth,
                                     const unsigned int imageHeight) {
   std::vector<float> vboData;
+  std::vector<float> colorData;
+  // TDOD: convert color into own array for ssbo
+  // TODO: compute average triangle color (if wanted) and bind it
   for (std::size_t i = 0; i + 2 < indices.size(); i += 3) {
     std::size_t i0 = indices[i];
     std::size_t i1 = indices[i + 1];
@@ -34,13 +39,19 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
           Conversion::Rendering::toNDC(p, imageWidth, imageHeight);
       vboData.push_back(ndc.x);
       vboData.push_back(ndc.y);
-      vboData.push_back(rgbColor.x);
-      vboData.push_back(rgbColor.y);
-      vboData.push_back(rgbColor.z);
     }
+      colorData.push_back(rgbColor.x);
+      colorData.push_back(rgbColor.y);
+      colorData.push_back(rgbColor.z);
   }
 
-  const unsigned int numVertices = vboData.size() / 5;
+  // Create ssbo and fill with data
+  GLuint colorSSBO;
+  glCreateBuffers(1, &colorSSBO);
+  glNamedBufferStorage(colorSSBO, sizeof(float) * colorData.size(), colorData.data(), GL_DYNAMIC_STORAGE_BIT);
+
+
+  const unsigned int numVertices = vboData.size() / 2;
   // build vao and vbo
   unsigned int vao = 0;
   unsigned int vbo = 0;
@@ -50,11 +61,9 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   glBindBuffer(GL_ARRAY_BUFFER, vbo);
   glBufferData(GL_ARRAY_BUFFER, vboData.size() * sizeof(float), vboData.data(),
                GL_STATIC_DRAW);
-  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
-  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                        (void*)(2 * sizeof(float)));
+  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
+
   glEnableVertexAttribArray(0);
-  glEnableVertexAttribArray(1);
 
   // dispatch render to into custom framebuffer
   GLuint framebuffer;
@@ -76,6 +85,7 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
 
   if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
     spdlog::error("Framebuffer is not complete");
+    glDeleteBuffers(1, &colorSSBO);
     glDeleteTextures(1, &framebufferTexture);
     glDeleteFramebuffers(1, &framebuffer);
     glDeleteBuffers(1, &vbo);
@@ -90,13 +100,17 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
   glViewport(0, 0, textureWidth, textureHeight);
   glClear(GL_COLOR_BUFFER_BIT);
+  // bind ssbo
+  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, colorSSBO);
   shader.use();
+
   glDrawArrays(GL_TRIANGLES, 0, numVertices);
 
   // create texture from framebuffer
   texture = Texture(framebufferTexture, textureWidth, textureHeight);
 
   // delete buffers
+  glDeleteBuffers(1, &colorSSBO);
   glDeleteBuffers(1, &vbo);
   glDeleteVertexArrays(1, &vao);
   glDeleteFramebuffers(1, &framebuffer);
@@ -107,4 +121,17 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   windowSizeCallback(windowWidth, windowHeight);
   glViewport(0, 0, windowWidth, windowHeight);
   isDirty = false;
+}
+
+unsigned int generateAverageColorForTriangle(unsigned int vao, Texture image) {
+    // convert traingles to id mapped integer texture
+
+    // create ssbo for values (triangle size * 4 [red, green, blue, triangle count])
+
+    // sum up color values for triangles and write to ssbo in compute shader
+
+    // compute shader dispatch to caolculate average
+
+    // return ssbo for usage
+
 }
