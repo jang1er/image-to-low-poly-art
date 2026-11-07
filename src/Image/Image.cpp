@@ -1,5 +1,6 @@
 #include <Image/Image.hpp>
 #include <Texture.hpp>
+#include <filesystem>
 #include <iostream>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
@@ -72,6 +73,17 @@ bool Image::save(const std::string& path) const {
     cv::cvtColor(mat, bgr, cv::COLOR_RGBA2BGRA);
   } else {
     bgr = mat;  // grayscale, nothing to convert
+  }
+  // append image.jpg if only directoty
+  // if path is a directory, append image.jpg
+  if (std::filesystem::is_directory(path)) {
+    spdlog::info("Saving image: {}", path + "/image.jpg");
+    return cv::imwrite(path + "/image.jpg", bgr);
+  }
+  // append .jpg if no extension
+  if (std::filesystem::path(path).extension().empty()) {
+    spdlog::info("Saving image: {}", path + ".jpg");
+    return cv::imwrite(path + ".jpg", bgr);
   }
   spdlog::info("Saving image: {}", path);
   return cv::imwrite(path, bgr);
