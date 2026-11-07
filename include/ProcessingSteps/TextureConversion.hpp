@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <memory>
 #include <opencv2/core/types.hpp>
+#include <optional>
 
 #include "Application/AppState.hpp"
 #include "ProcessingStep.hpp"
@@ -21,18 +22,18 @@ class TextureConversionStep : public IProcessingStep<Texture> {
         shader("assets/shaders/texture_gen.vert",
                "assets/shaders/texture_gen.frag") {}
 
-  bool stateChanged() override { return isDirty; }
+  bool stateChanged() override;
 
   void process(const std::vector<cv::Point>& vertices,
                const std::vector<std::size_t>& indices, const cv::Mat& labels,
-               const cv::Mat& centroids, const unsigned int imageWidth,
-               const unsigned int imageHeight);
+               const cv::Mat& centroids, const Texture& texture);
 
   Texture& getResult() override { return texture; }
 
  private:
   std::shared_ptr<const AppState> state;
   std::function<void(int&, int&)> windowSizeCallback;
+  std::optional<TextureConversionSettings> lastSettings;
   Shader shader;
 
   Texture texture;

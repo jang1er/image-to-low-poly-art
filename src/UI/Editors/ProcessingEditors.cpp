@@ -65,4 +65,9 @@ void UI::Editors::renderContourExtraction(AppState& state) {
 
 void UI::Editors::renderTriangulation(AppState& state) {}
 
-void UI::Editors::renderTextureRendering(AppState& state) {}
+void UI::Editors::renderTextureRendering(AppState& state) {
+    auto& settings = state.textureConversionSettings;
+    ImGui::Checkbox("Use Average Color", &settings.useAverageColor);
+    ImGui::InputInt("Texture Width", &settings.textureWidth);
+    ImGui::InputInt("Texture Height", &settings.textureHeight);
+}

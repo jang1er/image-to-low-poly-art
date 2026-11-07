@@ -72,6 +72,20 @@ struct LayoutState {
   float maxSidebarWidth = Defaults::maxSidebarWidth;
 };
 
+struct TextureConversionSettings {
+  struct Defaults {
+    static constexpr int textureWidth = 2048;
+    static constexpr int textureHeight = 2048;
+    static constexpr bool useAverageColor = true;
+  };
+
+  int textureWidth = Defaults::textureWidth;
+  int textureHeight = Defaults::textureHeight;
+  bool useAverageColor = Defaults::useAverageColor;
+
+  bool operator==(const TextureConversionSettings&) const = default;
+};
+
 // Plain data. Shared via shared_ptr<AppState> (mutable) or
 // shared_ptr<const AppState> (read-only, e.g. pipeline).
 struct AppState {
@@ -84,6 +98,7 @@ struct AppState {
   KMeansSettings kMeansSettings;
   ContourSettings contourSettings;
   LayoutState layoutState;
+  TextureConversionSettings textureConversionSettings;
 
   std::string outputPath = "";
 };

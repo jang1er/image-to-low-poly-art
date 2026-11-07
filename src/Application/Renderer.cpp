@@ -225,8 +225,8 @@ void Renderer::processPipeline(const Camera& camera, int viewportWidth,
   if (stateChanged) {
     textureConversionStep.process(
         triangulationResult.vertices, triangulationResult.triangles,
-        clusterResult.labelMap, clusterResult.centroids, image.getWidth(),
-        image.getHeight());  // process changed state
+        clusterResult.labelMap, clusterResult.centroids,
+        texture);  // process changed state
   }
   if (stateChanged) lowpolyTexture = textureConversionStep.getResult();
   auto textureConversionTime =
