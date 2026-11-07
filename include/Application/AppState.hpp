@@ -100,5 +100,5 @@ struct AppState {
   LayoutState layoutState;
   TextureConversionSettings textureConversionSettings;
 
-  std::string outputPath = "";
+  std::string outputPath = "output";
 };

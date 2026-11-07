@@ -9,10 +9,6 @@
 #include "Texture.hpp"
 #include "spdlog/spdlog.h"
 
-namespace {
-constexpr unsigned int textureScale = 4;
-}
-
 unsigned int generateAverageColorForTriangle(unsigned int vao, unsigned int triangleCount, Texture image, unsigned int textureWidth, unsigned int textureHeight);
 
 bool TextureConversionStep::stateChanged() {
@@ -28,8 +24,11 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   std::vector<float> colorData;
   const unsigned int imageWidth = inputTexture.getWidth();
   const unsigned int imageHeight = inputTexture.getHeight();
-  const unsigned int textureWidth = imageWidth * textureScale;
-  const unsigned int textureHeight = imageHeight * textureScale;
+  const auto resized = Conversion::Dimensions::resize(cv::Size(imageWidth, imageHeight), cv::Size(state->textureConversionSettings.textureWidth, state->textureConversionSettings.textureHeight));
+  const unsigned int textureWidth = resized.width;
+  const unsigned int textureHeight = resized.height;
+  spdlog::info("Resized texture to {}x{}", textureWidth, textureHeight);
+
   // TDOD: convert color into own array for ssbo
   // TODO: compute average triangle color (if wanted) and bind it
   for (std::size_t i = 0; i + 2 < indices.size(); i += 3) {
@@ -107,6 +106,7 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
     glDeleteBuffers(1, &vbo);
     glDeleteVertexArrays(1, &vao);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    lastSettings = state->textureConversionSettings;
     return;
   }
 
@@ -138,6 +138,7 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   windowSizeCallback(windowWidth, windowHeight);
   glViewport(0, 0, windowWidth, windowHeight);
   isDirty = false;
+  lastSettings = state->textureConversionSettings;
 }
 
 unsigned int generateAverageColorForTriangle(unsigned int vao, unsigned int triangleCount, Texture image, unsigned int textureWidth, unsigned int textureHeight) {
