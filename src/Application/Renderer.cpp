@@ -5,9 +5,9 @@
 #include <Utils/Timing.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <opencv2/core/mat.hpp>
 #include <opencv2/core/types.hpp>
 #include <opencv2/imgproc.hpp>
-#include <opencv2/core/mat.hpp>
 
 #include "ImageInput.hpp"
 #include "spdlog/spdlog.h"
@@ -149,9 +149,11 @@ void Renderer::processPipeline(const Camera& camera, int viewportWidth,
     image = imageInputStep.getResult();
     // spdlog::info("Image loaded. Width: {}, Height: {}", image.getWidth(),
     //             image.getHeight());
-    if (image.getMat().empty())
-      return;  // image does not exist so we quit this pipeline
-               // call
+    if (image.getMat().empty()) {
+      spdlog::warn("Pipeline stopped: image could not be decoded: {}",
+                   this->state->imageInputState.imagePath);
+      return;
+    }
     const float aspectRatio = static_cast<float>(image.getWidth()) /
                               static_cast<float>(image.getHeight());
     texture = Texture(image);
