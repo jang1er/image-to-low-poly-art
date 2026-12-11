@@ -12,11 +12,12 @@ void UI::Editors::renderImageInput(AppState& state) {
   ImGui::Text("Image Path");
   ImGui::InputText("path", &state.imageInputState.imagePath);
 
-  if (ImGui::Button("Choose Dir")) {
-    ImGuiFD::OpenDialog("Choose Dir", ImGuiFDMode_LoadFile, ".");
+  if (ImGui::Button("Choose Image")) {
+    ImGuiFD::OpenDialog("Choose Image", ImGuiFDMode_LoadFile,
+                        state.workDir.c_str());
   }
 
-  if (ImGuiFD::BeginDialog("Choose Dir")) {
+  if (ImGuiFD::BeginDialog("Choose Image")) {
     if (ImGuiFD::ActionDone()) {
       if (ImGuiFD::SelectionMade()) {
         state.imageInputState.imagePath = ImGuiFD::GetSelectionPathString(0);
@@ -66,8 +67,8 @@ void UI::Editors::renderContourExtraction(AppState& state) {
 void UI::Editors::renderTriangulation(AppState& state) {}
 
 void UI::Editors::renderTextureRendering(AppState& state) {
-    auto& settings = state.textureConversionSettings;
-    ImGui::Checkbox("Use Average Color", &settings.useAverageColor);
-    ImGui::InputInt("Texture Width", &settings.textureWidth);
-    ImGui::InputInt("Texture Height", &settings.textureHeight);
+  auto& settings = state.textureConversionSettings;
+  ImGui::Checkbox("Use Average Color", &settings.useAverageColor);
+  ImGui::InputInt("Texture Width", &settings.textureWidth);
+  ImGui::InputInt("Texture Height", &settings.textureHeight);
 }
