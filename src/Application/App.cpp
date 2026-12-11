@@ -9,7 +9,8 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 
-App::App(const WindowConfig& config) : window(config) {
+App::App(const WindowConfig& config, const Applicattion::CommandlineArgs& args)
+    : window(config) {
   if (!gladLoadGL(glfwGetProcAddress)) {
     throw std::runtime_error("Failed to initialize GLAD");
   }
@@ -22,6 +23,10 @@ App::App(const WindowConfig& config) : window(config) {
   glfwSetFramebufferSizeCallback(window.get(), &App::framebufferSizeCallback);
 
   state = std::make_shared<AppState>();
+  if (args.workDir.has_value()) state->workDir = args.workDir.value();
+  if (args.imagePath.has_value())
+    state->imageInputState.imagePath = args.imagePath.value();
+  if (args.outputPath.has_value()) state->outputPath = args.outputPath.value();
 
   camera = std::make_unique<Camera>();
   renderer = std::make_unique<Renderer>(state, [&](int& width, int& height) {

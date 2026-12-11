@@ -7,11 +7,13 @@
 #include "Camera.hpp"
 #include "InputManager.hpp"
 #include "Renderer.hpp"
+#include "Utils/Application.hpp"
 #include "Window.hpp"
 
 class App {
  public:
-  explicit App(const WindowConfig& config = {});
+  explicit App(const WindowConfig& config = {},
+               const Applicattion::CommandlineArgs& args = {});
   ~App();
 
   // Enters the render loop. Returns the exit code for main().

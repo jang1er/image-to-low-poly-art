@@ -90,6 +90,7 @@ struct TextureConversionSettings {
 // shared_ptr<const AppState> (read-only, e.g. pipeline).
 struct AppState {
   ImageInputState imageInputState;
+  std::string workDir{"."};
   TextureStep textureStep = TextureStep::Original;
   // opencv settings
   int openCvSeed = 12345;
