@@ -19,5 +19,5 @@ class ImageInputStep : public IProcessingStep<Image> {
  private:
   Image image;
   std::shared_ptr<const AppState> state;
-  std::optional<ImageInputState> lastState;
+  std::optional<ImageInputSettings> lastState;
 };

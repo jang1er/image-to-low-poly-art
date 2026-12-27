@@ -26,6 +26,9 @@ void ImageInputStep::process() {
       image = Image(resized);
     }
   }
+  state->imageInputState.pipelineImageSize =
+      image.getMat().empty() ? cv::Size{}
+                             : cv::Size(image.getWidth(), image.getHeight());
   lastState = state->imageInputState;
   isDirty = false;
 }

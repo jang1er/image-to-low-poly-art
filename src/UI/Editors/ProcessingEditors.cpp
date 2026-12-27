@@ -69,6 +69,33 @@ void UI::Editors::renderTriangulation(AppState& state) {}
 void UI::Editors::renderTextureRendering(AppState& state) {
   auto& settings = state.textureConversionSettings;
   ImGui::Checkbox("Use Average Color", &settings.useAverageColor);
-  ImGui::InputInt("Texture Width", &settings.textureWidth);
-  ImGui::InputInt("Texture Height", &settings.textureHeight);
+  ImGui::Checkbox("Preserve Aspect Ratio##1", &settings.preserveAspectRatio);
+
+  const auto* selectedPreset =
+      Conversion::Dimensions::getTextureSizePresetOption(
+          settings.textureSizePreset);
+  const char* preview = selectedPreset ? selectedPreset->label : "Unknown";
+  if (ImGui::BeginCombo("Texture Size Preset", preview)) {
+    for (const auto& option :
+         Conversion::Dimensions::textureSizePresetOptions) {
+      const bool isSelected = option.value == settings.textureSizePreset;
+      if (ImGui::Selectable(option.label, isSelected)) {
+        settings.textureSizePreset = option.value;
+      }
+      if (isSelected) ImGui::SetItemDefaultFocus();
+    }
+    ImGui::EndCombo();
+  }
+  if (settings.textureSizePreset == TextureSizePresets::Custom) {
+    ImGui::InputInt("Texture Width", &settings.textureWidth);
+    ImGui::InputInt("Texture Height", &settings.textureHeight);
+  }
+
+  const auto inputSize = state.imageInputState.pipelineImageSize;
+  if (inputSize.width > 0 && inputSize.height > 0) {
+    const auto outputSize = settings.outputSize(inputSize);
+    ImGui::Text("Output Size: %d x %d", outputSize.width, outputSize.height);
+  } else {
+    ImGui::TextUnformatted("Output Size: unavailable (load a valid image)");
+  }
 }

@@ -1,7 +1,12 @@
 #pragma once
+#include <fcntl.h>
+
+#include <Utils/Conversion.hpp>
 #include <string>
 
-struct ImageInputState {
+using namespace Conversion::Dimensions;
+
+struct ImageInputSettings {
   struct Defaults {
     static constexpr std::string_view imagePath =
         "assets/images/bear_cub_cropped.jpg";
@@ -15,7 +20,15 @@ struct ImageInputState {
   bool preserveAspectRatio{Defaults::preserveAspectRatio};
   int downsizeWith{Defaults::downsizeWidth};
   int downsizeHeight{Defaults::downsizeHeight};
-  bool operator==(const ImageInputState&) const = default;
+  mutable cv::Size pipelineImageSize{};
+
+  bool operator==(const ImageInputSettings& other) const {
+    return imagePath == other.imagePath &&
+           downsizeImage == other.downsizeImage &&
+           preserveAspectRatio == other.preserveAspectRatio &&
+           downsizeWith == other.downsizeWith &&
+           downsizeHeight == other.downsizeHeight;
+  }
 };
 
 enum TextureStep { Original, Filtered, Clustered, LowPoly };
@@ -77,11 +90,28 @@ struct TextureConversionSettings {
     static constexpr int textureWidth = 2048;
     static constexpr int textureHeight = 2048;
     static constexpr bool useAverageColor = true;
+    static constexpr bool preserveAspectRatio = true;
+    static constexpr TextureSizePresets textureSizePreset =
+        TextureSizePresets::WQHD;
   };
 
   int textureWidth = Defaults::textureWidth;
   int textureHeight = Defaults::textureHeight;
   bool useAverageColor = Defaults::useAverageColor;
+  bool preserveAspectRatio = Defaults::preserveAspectRatio;
+  TextureSizePresets textureSizePreset = Defaults::textureSizePreset;
+
+  cv::Size targetSize() const {
+    if (textureSizePreset == TextureSizePresets::Custom) {
+      return {textureWidth, textureHeight};
+    }
+    return Conversion::Dimensions::getTextureSize(textureSizePreset);
+  }
+
+  cv::Size outputSize(cv::Size inputSize) const {
+    return Conversion::Dimensions::resize(inputSize, targetSize(),
+                                          preserveAspectRatio);
+  }
 
   bool operator==(const TextureConversionSettings&) const = default;
 };
@@ -89,7 +119,7 @@ struct TextureConversionSettings {
 // Plain data. Shared via shared_ptr<AppState> (mutable) or
 // shared_ptr<const AppState> (read-only, e.g. pipeline).
 struct AppState {
-  ImageInputState imageInputState;
+  ImageInputSettings imageInputState;
   std::string workDir{"."};
   TextureStep textureStep = TextureStep::Original;
   // opencv settings

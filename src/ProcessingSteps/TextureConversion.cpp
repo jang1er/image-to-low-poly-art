@@ -9,10 +9,15 @@
 #include "Texture.hpp"
 #include "spdlog/spdlog.h"
 
-unsigned int generateAverageColorForTriangle(unsigned int vao, unsigned int triangleCount, Texture image, unsigned int textureWidth, unsigned int textureHeight);
+unsigned int generateAverageColorForTriangle(unsigned int vao,
+                                             unsigned int triangleCount,
+                                             Texture image,
+                                             unsigned int textureWidth,
+                                             unsigned int textureHeight);
 
 bool TextureConversionStep::stateChanged() {
-    return isDirty || !lastSettings.has_value() || state->textureConversionSettings != lastSettings.value();
+  return isDirty || !lastSettings.has_value() ||
+         state->textureConversionSettings != lastSettings.value();
 }
 
 void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
@@ -24,7 +29,8 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   std::vector<float> colorData;
   const unsigned int imageWidth = inputTexture.getWidth();
   const unsigned int imageHeight = inputTexture.getHeight();
-  const auto resized = Conversion::Dimensions::resize(cv::Size(imageWidth, imageHeight), cv::Size(state->textureConversionSettings.textureWidth, state->textureConversionSettings.textureHeight));
+  const auto resized = state->textureConversionSettings.outputSize(
+      cv::Size(imageWidth, imageHeight));
   const unsigned int textureWidth = resized.width;
   const unsigned int textureHeight = resized.height;
   spdlog::info("Resized texture to {}x{}", textureWidth, textureHeight);
@@ -53,16 +59,16 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
       vboData.push_back(ndc.x);
       vboData.push_back(ndc.y);
     }
-      colorData.push_back(rgbColor.x);
-      colorData.push_back(rgbColor.y);
-      colorData.push_back(rgbColor.z);
+    colorData.push_back(rgbColor.x);
+    colorData.push_back(rgbColor.y);
+    colorData.push_back(rgbColor.z);
   }
 
   // Create ssbo and fill with data
   GLuint colorSSBO;
   glCreateBuffers(1, &colorSSBO);
-  glNamedBufferStorage(colorSSBO, sizeof(float) * colorData.size(), colorData.data(), GL_DYNAMIC_STORAGE_BIT);
-
+  glNamedBufferStorage(colorSSBO, sizeof(float) * colorData.size(),
+                       colorData.data(), GL_DYNAMIC_STORAGE_BIT);
 
   const unsigned int numVertices = vboData.size() / 2;
   // build vao and vbo
@@ -78,7 +84,8 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
 
   glEnableVertexAttribArray(0);
 
-  auto averageColorSSBO = generateAverageColorForTriangle(vao, numVertices / 3, inputTexture, textureWidth, textureHeight);
+  auto averageColorSSBO = generateAverageColorForTriangle(
+      vao, numVertices / 3, inputTexture, textureWidth, textureHeight);
   // dispatch render to into custom framebuffer
   GLuint framebuffer;
   glGenFramebuffers(1, &framebuffer);
@@ -87,8 +94,8 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   GLuint framebufferTexture;
   glGenTextures(1, &framebufferTexture);
   glBindTexture(GL_TEXTURE_2D, framebufferTexture);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, textureWidth, textureHeight, 0,
-               GL_RGB, GL_UNSIGNED_BYTE, 0);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, textureWidth, textureHeight, 0, GL_RGB,
+               GL_UNSIGNED_BYTE, 0);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
   glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, framebufferTexture,
@@ -116,7 +123,10 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   glViewport(0, 0, textureWidth, textureHeight);
   glClear(GL_COLOR_BUFFER_BIT);
   // bind ssbo
-  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, state->textureConversionSettings.useAverageColor ? averageColorSSBO : colorSSBO);
+  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1,
+                   state->textureConversionSettings.useAverageColor
+                       ? averageColorSSBO
+                       : colorSSBO);
   shader.use();
   glBindVertexArray(vao);
 
@@ -141,87 +151,100 @@ void TextureConversionStep::process(const std::vector<cv::Point>& vertices,
   lastSettings = state->textureConversionSettings;
 }
 
-unsigned int generateAverageColorForTriangle(unsigned int vao, unsigned int triangleCount, Texture image, unsigned int textureWidth, unsigned int textureHeight) {
-    if (triangleCount == 0 || image.getID() == 0 || textureWidth == 0 || textureHeight == 0) {
-        return 0;
-    }
+unsigned int generateAverageColorForTriangle(unsigned int vao,
+                                             unsigned int triangleCount,
+                                             Texture image,
+                                             unsigned int textureWidth,
+                                             unsigned int textureHeight) {
+  if (triangleCount == 0 || image.getID() == 0 || textureWidth == 0 ||
+      textureHeight == 0) {
+    return 0;
+  }
 
-    auto idShader = Shader("assets/shaders/frag_id.vert", "assets/shaders/frag_id.frag");
-    auto accumShader = ComputeShader("assets/shaders/accumulate.glsl");
-    auto averageShader = ComputeShader("assets/shaders/average.glsl");
-    idShader.use();
-    glBindVertexArray(vao);
+  auto idShader =
+      Shader("assets/shaders/frag_id.vert", "assets/shaders/frag_id.frag");
+  auto accumShader = ComputeShader("assets/shaders/accumulate.glsl");
+  auto averageShader = ComputeShader("assets/shaders/average.glsl");
+  idShader.use();
+  glBindVertexArray(vao);
 
-    // Allocate the ID texture; the integer framebuffer clear initializes it below.
-    unsigned int idTexture;
-    glGenTextures(1, &idTexture);
-    glBindTexture(GL_TEXTURE_2D, idTexture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_R32UI, textureWidth, textureHeight, 0, GL_RED_INTEGER, GL_UNSIGNED_INT, nullptr);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glBindTexture(GL_TEXTURE_2D, 0);
+  // Allocate the ID texture; the integer framebuffer clear initializes it
+  // below.
+  unsigned int idTexture;
+  glGenTextures(1, &idTexture);
+  glBindTexture(GL_TEXTURE_2D, idTexture);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_R32UI, textureWidth, textureHeight, 0,
+               GL_RED_INTEGER, GL_UNSIGNED_INT, nullptr);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  glBindTexture(GL_TEXTURE_2D, 0);
 
-    GLuint framebuffer;
-    glGenFramebuffers(1, &framebuffer);
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer);
-    glFramebufferTexture(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, idTexture, 0);
+  GLuint framebuffer;
+  glGenFramebuffers(1, &framebuffer);
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer);
+  glFramebufferTexture(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, idTexture, 0);
 
-    // convert traingles to id mapped integer texture
-    GLenum drawBuffers[1] = {GL_COLOR_ATTACHMENT0};
-    glDrawBuffers(1, drawBuffers);
+  // convert traingles to id mapped integer texture
+  GLenum drawBuffers[1] = {GL_COLOR_ATTACHMENT0};
+  glDrawBuffers(1, drawBuffers);
 
-    if (glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-        spdlog::error("Triangle ID framebuffer is not complete");
-        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-        glBindVertexArray(0);
-        glUseProgram(0);
-        glDeleteFramebuffers(1, &framebuffer);
-        glDeleteTextures(1, &idTexture);
-        return 0;
-    }
-
-    glViewport(0, 0, textureWidth, textureHeight);
-    const GLuint zero[4] = {0, 0, 0, 0};
-    glClearBufferuiv(GL_COLOR, 0, zero);
-    glDrawArrays(GL_TRIANGLES, 0, triangleCount * 3);
+  if (glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) !=
+      GL_FRAMEBUFFER_COMPLETE) {
+    spdlog::error("Triangle ID framebuffer is not complete");
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-
-    // Each triangle stores unsigned integer sums for R, G, B and a pixel count.
-    GLuint accummSSBO;
-    glCreateBuffers(1, &accummSSBO);
-    glNamedBufferStorage(accummSSBO, static_cast<GLsizeiptr>(triangleCount) * 4 * sizeof(GLuint), nullptr, 0);
-    glClearNamedBufferData(accummSSBO, GL_RGBA32UI, GL_RGBA_INTEGER, GL_UNSIGNED_INT, zero);
-
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, accummSSBO);
-    glBindTextureUnit(0, idTexture);
-    glBindTextureUnit(1, image.getID());
-
-    accumShader.use();
-    const GLuint groupsX = (textureWidth + 15u) / 16u;
-    const GLuint groupsY = (textureHeight + 15u) / 16u;
-    glDispatchCompute(groupsX, groupsY, 1);
-    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
-
-    GLuint colorSSBO;
-    glCreateBuffers(1, &colorSSBO);
-    glNamedBufferStorage(colorSSBO, static_cast<GLsizeiptr>(triangleCount) * 3 * sizeof(float), nullptr, 0);
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, colorSSBO);
-
-    averageShader.use();
-    averageShader.setUnsignedInt("numTriangles", triangleCount);
-    glDispatchCompute((triangleCount + 63u) / 64u, 1, 1);
-    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
-
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, 0);
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, 0);
-    glBindTextureUnit(0, 0);
-    glBindTextureUnit(1, 0);
+    glBindVertexArray(0);
     glUseProgram(0);
-    glDeleteBuffers(1, &accummSSBO);
     glDeleteFramebuffers(1, &framebuffer);
     glDeleteTextures(1, &idTexture);
+    return 0;
+  }
 
-    // The caller owns the RGB buffer and sets the viewport before its next draw.
-    return colorSSBO;
+  glViewport(0, 0, textureWidth, textureHeight);
+  const GLuint zero[4] = {0, 0, 0, 0};
+  glClearBufferuiv(GL_COLOR, 0, zero);
+  glDrawArrays(GL_TRIANGLES, 0, triangleCount * 3);
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
 
+  // Each triangle stores unsigned integer sums for R, G, B and a pixel count.
+  GLuint accummSSBO;
+  glCreateBuffers(1, &accummSSBO);
+  glNamedBufferStorage(
+      accummSSBO, static_cast<GLsizeiptr>(triangleCount) * 4 * sizeof(GLuint),
+      nullptr, 0);
+  glClearNamedBufferData(accummSSBO, GL_RGBA32UI, GL_RGBA_INTEGER,
+                         GL_UNSIGNED_INT, zero);
+
+  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, accummSSBO);
+  glBindTextureUnit(0, idTexture);
+  glBindTextureUnit(1, image.getID());
+
+  accumShader.use();
+  const GLuint groupsX = (textureWidth + 15u) / 16u;
+  const GLuint groupsY = (textureHeight + 15u) / 16u;
+  glDispatchCompute(groupsX, groupsY, 1);
+  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+
+  GLuint colorSSBO;
+  glCreateBuffers(1, &colorSSBO);
+  glNamedBufferStorage(
+      colorSSBO, static_cast<GLsizeiptr>(triangleCount) * 3 * sizeof(float),
+      nullptr, 0);
+  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, colorSSBO);
+
+  averageShader.use();
+  averageShader.setUnsignedInt("numTriangles", triangleCount);
+  glDispatchCompute((triangleCount + 63u) / 64u, 1, 1);
+  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+
+  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, 0);
+  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, 0);
+  glBindTextureUnit(0, 0);
+  glBindTextureUnit(1, 0);
+  glUseProgram(0);
+  glDeleteBuffers(1, &accummSSBO);
+  glDeleteFramebuffers(1, &framebuffer);
+  glDeleteTextures(1, &idTexture);
+
+  // The caller owns the RGB buffer and sets the viewport before its next draw.
+  return colorSSBO;
 }
