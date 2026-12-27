@@ -1,6 +1,5 @@
 #include "ImageInput.hpp"
 
-#include "Utils/Conversion.hpp"
 #include "opencv2/core/mat.hpp"
 #include "opencv2/core/types.hpp"
 #include "opencv2/imgproc.hpp"
@@ -9,23 +8,21 @@
 void ImageInputStep::process() {
   // todo check that file actually exists
   image = Image(state->imageInputState.imagePath);
-  if (state->imageInputState.downsizeImage) {
-    // check if image needs to be downsized
-    if (image.getWidth() > state->imageInputState.downsizeWith ||
-        image.getHeight() > state->imageInputState.downsizeHeight) {
-      auto targetSize = cv::Size(state->imageInputState.downsizeWith,
-                                 state->imageInputState.downsizeHeight);
-      auto imageSize = cv::Size(image.getWidth(), image.getHeight());
-      auto resize = Conversion::Dimensions::resize(
-          imageSize, targetSize, state->imageInputState.preserveAspectRatio);
-      cv::Mat resized;
-      spdlog::info("ImageInputStep: resizing image from {}x{} to {}x{}",
-                   image.getWidth(), image.getHeight(), resize.width,
-                   resize.height);
-      cv::resize(image.getMat(), resized, resize);
-      image = Image(resized);
-    }
+  state->imageInputState.sourceImageSize =
+      image.getMat().empty() ? cv::Size{}
+                             : cv::Size(image.getWidth(), image.getHeight());
+
+  const cv::Size outputSize = state->imageInputState.outputSize();
+  if (!image.getMat().empty() &&
+      outputSize != state->imageInputState.sourceImageSize) {
+    cv::Mat resized;
+    spdlog::info("ImageInputStep: resizing image from {}x{} to {}x{}",
+                 image.getWidth(), image.getHeight(), outputSize.width,
+                 outputSize.height);
+    cv::resize(image.getMat(), resized, outputSize);
+    image = Image(resized);
   }
+
   state->imageInputState.pipelineImageSize =
       image.getMat().empty() ? cv::Size{}
                              : cv::Size(image.getWidth(), image.getHeight());

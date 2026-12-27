@@ -14,18 +14,42 @@ struct ImageInputSettings {
     static constexpr bool preserveAspectRatio = true;
     static constexpr int downsizeWidth = 1920;
     static constexpr int downsizeHeight = 1080;
+    static constexpr TextureSizePresets downsizePreset =
+        TextureSizePresets::FullHD;
   };
   std::string imagePath{Defaults::imagePath};
   bool downsizeImage{Defaults::downsizeImage};
   bool preserveAspectRatio{Defaults::preserveAspectRatio};
+  TextureSizePresets downsizePreset{Defaults::downsizePreset};
   int downsizeWith{Defaults::downsizeWidth};
   int downsizeHeight{Defaults::downsizeHeight};
+  mutable cv::Size sourceImageSize{};
   mutable cv::Size pipelineImageSize{};
+
+  cv::Size targetSize() const {
+    if (downsizePreset == TextureSizePresets::Custom) {
+      return {downsizeWith, downsizeHeight};
+    }
+    return Conversion::Dimensions::getTextureSize(downsizePreset);
+  }
+
+  cv::Size outputSize() const {
+    if (sourceImageSize.width <= 0 || sourceImageSize.height <= 0) return {};
+    const cv::Size target = targetSize();
+    if (!downsizeImage || target.width <= 0 || target.height <= 0 ||
+        (sourceImageSize.width <= target.width &&
+         sourceImageSize.height <= target.height)) {
+      return sourceImageSize;
+    }
+    return Conversion::Dimensions::resize(sourceImageSize, target,
+                                          preserveAspectRatio);
+  }
 
   bool operator==(const ImageInputSettings& other) const {
     return imagePath == other.imagePath &&
            downsizeImage == other.downsizeImage &&
            preserveAspectRatio == other.preserveAspectRatio &&
+           downsizePreset == other.downsizePreset &&
            downsizeWith == other.downsizeWith &&
            downsizeHeight == other.downsizeHeight;
   }

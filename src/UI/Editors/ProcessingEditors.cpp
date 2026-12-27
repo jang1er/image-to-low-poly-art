@@ -8,6 +8,27 @@
 #include "imgui.h"
 #include "misc/cpp/imgui_stdlib.h"
 
+namespace {
+void renderSizePresetCombo(
+    const char* label,
+    Conversion::Dimensions::TextureSizePresets& selectedPreset) {
+  const auto* selectedOption =
+      Conversion::Dimensions::getTextureSizePresetOption(selectedPreset);
+  const char* preview = selectedOption ? selectedOption->label : "Unknown";
+  if (ImGui::BeginCombo(label, preview)) {
+    for (const auto& option :
+         Conversion::Dimensions::textureSizePresetOptions) {
+      const bool isSelected = option.value == selectedPreset;
+      if (ImGui::Selectable(option.label, isSelected)) {
+        selectedPreset = option.value;
+      }
+      if (isSelected) ImGui::SetItemDefaultFocus();
+    }
+    ImGui::EndCombo();
+  }
+}
+}  // namespace
+
 void UI::Editors::renderImageInput(AppState& state) {
   ImGui::Text("Image Path");
   ImGui::InputText("path", &state.imageInputState.imagePath);
@@ -32,9 +53,28 @@ void UI::Editors::renderImageInput(AppState& state) {
   ImGui::Checkbox("Preserve Aspect Ratio",
                   &state.imageInputState.preserveAspectRatio);
 
-  ImGui::Text("Image Downsize Dimensions");
-  ImGui::InputInt("Image Width", &state.imageInputState.downsizeWith);
-  ImGui::InputInt("Image Height", &state.imageInputState.downsizeHeight);
+  auto& imageInput = state.imageInputState;
+  renderSizePresetCombo("Downsize Preset", imageInput.downsizePreset);
+  if (imageInput.downsizePreset ==
+      Conversion::Dimensions::TextureSizePresets::Custom) {
+    ImGui::InputInt("Custom Image Width", &imageInput.downsizeWith);
+    ImGui::InputInt("Custom Image Height", &imageInput.downsizeHeight);
+    imageInput.downsizeWith = std::max(1, imageInput.downsizeWith);
+    imageInput.downsizeHeight = std::max(1, imageInput.downsizeHeight);
+  } else {
+    const auto targetSize = imageInput.targetSize();
+    ImGui::Text("Downsize Target: %d x %d", targetSize.width,
+                targetSize.height);
+  }
+
+  if (imageInput.sourceImageSize.width > 0 &&
+      imageInput.sourceImageSize.height > 0) {
+    const auto outputSize = imageInput.outputSize();
+    ImGui::Text("Resulting Image Size: %d x %d", outputSize.width,
+                outputSize.height);
+  } else {
+    ImGui::TextUnformatted("Resulting Image Size: unavailable");
+  }
 }
 
 void UI::Editors::renderImageFiltering(AppState& state) {
@@ -71,21 +111,7 @@ void UI::Editors::renderTextureRendering(AppState& state) {
   ImGui::Checkbox("Use Average Color", &settings.useAverageColor);
   ImGui::Checkbox("Preserve Aspect Ratio##1", &settings.preserveAspectRatio);
 
-  const auto* selectedPreset =
-      Conversion::Dimensions::getTextureSizePresetOption(
-          settings.textureSizePreset);
-  const char* preview = selectedPreset ? selectedPreset->label : "Unknown";
-  if (ImGui::BeginCombo("Texture Size Preset", preview)) {
-    for (const auto& option :
-         Conversion::Dimensions::textureSizePresetOptions) {
-      const bool isSelected = option.value == settings.textureSizePreset;
-      if (ImGui::Selectable(option.label, isSelected)) {
-        settings.textureSizePreset = option.value;
-      }
-      if (isSelected) ImGui::SetItemDefaultFocus();
-    }
-    ImGui::EndCombo();
-  }
+  renderSizePresetCombo("Texture Size Preset", settings.textureSizePreset);
   if (settings.textureSizePreset == TextureSizePresets::Custom) {
     ImGui::InputInt("Texture Width", &settings.textureWidth);
     ImGui::InputInt("Texture Height", &settings.textureHeight);
