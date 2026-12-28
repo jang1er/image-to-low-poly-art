@@ -147,6 +147,18 @@ target_include_directories(imgui_fd PUBLIC
 
 target_link_libraries(imgui_fd PUBLIC imgui)
 
+include(CTest)
+
+if(BUILD_TESTING)
+  FetchContent_Declare(
+    Catch2
+    GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+    GIT_TAG        v3.8.1
+  )
+
+  FetchContent_MakeAvailable(Catch2)
+  add_subdirectory(tests/unit-tests)
+endif()
 add_subdirectory(vendor/stb)
 
 # enable warnings again
