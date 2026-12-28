@@ -29,13 +29,13 @@ Run the following commands from the project root directory.
 For the debug build:
 
 ```bash
-cmake --build build --preset debug
+cmake --build --preset debug
 ```
 
 For the release build:
 
 ```bash
-cmake --build build --preset release
+cmake --build --preset release
 ```
 
 ### Running the Application
