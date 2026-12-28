@@ -60,6 +60,18 @@
     // "hooks": ["create_worktree"]
   },
   {
+    "label": "Clean all",
+    "command": "cmake --clean",
+  },
+  {
+    "label": "Configure C++ Project (debug)",
+    "command": "cmake --preset debug",
+  },
+  {
+    "label": "Configure C++ Project (release)",
+    "command": "cmake --preset release",
+  },
+  {
     "label": "Build C++ Project (debug)",
     "command": "cmake --build --preset debug",
   },
@@ -74,5 +86,9 @@
   {
     "label": "Build And Run C++ Project (release)",
     "command": "cmake --build --preset release && ./build/release/bin/myProject",
+  },
+  {
+    "label": "Run Unit Tests",
+    "command": "cmake --build --preset debug && ctest --test-dir build/debug --output-on-failure",
   },
 ]
