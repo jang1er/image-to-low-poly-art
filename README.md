@@ -6,6 +6,57 @@ Application to convert standard Images to stylized low poly art images.
 
 _to be explained_
 
+## Build and Run the Application
+
+### CMAKE Configuration
+
+Run the following commands from the project root directory.
+For the debug build:
+
+```bash
+cmake --preset debug
+```
+
+For the release build:
+
+```bash
+cmake --preset release
+```
+
+### Building the Application
+
+Run the following commands from the project root directory.
+For the debug build:
+
+```bash
+cmake --build build --preset debug
+```
+
+For the release build:
+
+```bash
+cmake --build build --preset release
+```
+
+### Running the Application
+
+The executables are located in the `build` directory.
+This folder contains the two subdirectories `debug` and `release`, each containing `bin` with the respective executable.
+
+For the debug build, run:
+
+```bash
+./build/debug/bin/myProject
+```
+
+For the release build, run:
+
+```bash
+./build/release/bin/myProject
+```
+
+By appending a relative path, like 'assets/images', the application then uses this directory as the base path for image loading.
+
 ## Installation
 
 _to be done via CMake_
